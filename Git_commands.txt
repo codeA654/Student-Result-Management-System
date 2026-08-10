@@ -1,0 +1,205 @@
+1. Check / configure Git
+git --version
+git config --global user.name "YOUR_NAME"
+git config --global user.email "YOUR_GITHUB_NOREPLY_EMAIL"
+
+Check configuration:
+
+git config --global --list
+2. Start Git in your project
+
+Inside your project folder:
+
+git init
+
+Check what's happening:
+
+git status
+3. Save your changes
+
+Add one file:
+
+git add filename
+
+Add everything:
+
+git add .
+
+Commit:
+
+git commit -m "Your message"
+
+Example:
+
+git commit -m "Create student login page"
+
+Remember:
+
+git add    → select changes
+git commit → save checkpoint
+4. See your commits
+
+Full history:
+
+git log
+
+Short history:
+
+git log --oneline
+
+History + branches:
+
+git log --oneline --all --decorate
+5. Branches
+
+See branches:
+
+git branch
+
+Create a branch and switch to it:
+
+git switch -c frontend
+
+Switch to an existing branch:
+
+git switch main
+
+Switch to another branch:
+
+git switch frontend
+6. Connect your project to GitHub
+
+Add your GitHub repository:
+
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+
+Example:
+
+git remote add origin https://github.com/username/Student-Result-Management-System.git
+
+Check the connection:
+
+git remote -v
+7. Push your project to GitHub
+
+First push of main:
+
+git push -u origin main
+
+First push of a new branch:
+
+git push -u origin frontend
+
+After the branch is already connected:
+
+git push
+
+Remember:
+
+commit = save locally
+push   = send to GitHub
+8. Get changes from GitHub
+git pull
+
+Usually you'll do this before starting work on an updated branch:
+
+git pull
+9. Get information about remote branches
+git fetch
+
+fetch gets information about changes/branches from GitHub without changing your current files.
+
+Then you can switch to a branch:
+
+git switch frontend
+Your team's normal workflow
+When YOU start working:
+git pull
+
+Work on your files.
+
+Then:
+
+git status
+git add .
+git commit -m "Describe your changes"
+git push
+When a teammate starts working:
+
+They first get the project:
+
+git clone YOUR_GITHUB_REPOSITORY_URL
+
+Then create their branch:
+
+git switch -c frontend
+
+Work → then:
+
+git add .
+git commit -m "Create student dashboard"
+git push -u origin frontend
+
+Then they create a Pull Request on GitHub.
+
+You review it → approve → merge into main.
+
+After you merge their work
+
+On your laptop:
+
+git switch main
+
+Then:
+
+git pull
+
+Now your local main has the approved changes.
+
+The commands you should actually memorize
+
+Don't try to memorize everything above. These are your core commands:
+
+git status
+git add .
+git commit -m "message"
+git push
+git pull
+git branch
+git switch -c branch-name
+git switch branch-name
+git log --oneline
+git clone URL
+
+And your basic cycle is:
+
+                  START
+                    ↓
+                git pull
+                    ↓
+                   WORK
+                    ↓
+               git status
+                    ↓
+                git add .
+                    ↓
+          git commit -m "..."
+                    ↓
+                git push
+                    ↓
+             GitHub / PR
+                    ↓
+                REVIEW
+                    ↓
+                 MERGE
+                    ↓
+             main updated
+Commands we used during the email-error fix
+
+You don't need these for normal project work:
+
+git rebase -i --root
+git commit --amend --reset-author --no-edit
+git rebase --continue
+
+Those were only needed because your first practice commits used an email that GitHub wouldn't allow you to publish.
