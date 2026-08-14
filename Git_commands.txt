@@ -203,3 +203,36 @@ git commit --amend --reset-author --no-edit
 git rebase --continue
 
 Those were only needed because your first practice commits used an email that GitHub wouldn't allow you to publish.
+
+Remove one file
+
+Suppose you want to remove login.html from frontend:
+
+git switch frontend
+
+Then:
+
+git rm templates/login.html
+
+Commit it:
+
+git commit -m "Remove login page"
+
+Push:
+
+git push
+
+Now the file is removed from the frontend branch on GitHub.
+
+Remove an entire folder
+git switch frontend
+git rm -r templates
+git commit -m "Remove templates folder"
+git push
+If you want to remove several specific files
+git rm file1.html file2.css file3.js
+
+Then:
+
+git commit -m "Remove old files"
+git push
