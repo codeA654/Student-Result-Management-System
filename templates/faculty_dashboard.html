@@ -263,62 +263,68 @@
 <table class="w-full text-left border-collapse">
 <thead>
 <tr class="bg-surface-container-low text-on-surface-variant border-b border-outline-variant">
-<th class="p-4 font-label-md text-label-md">Student</th>
-<th class="p-4 font-label-md text-label-md">Roll Number</th>
-<th class="p-4 font-label-md text-label-md">Subject</th>
-<th class="p-4 font-label-md text-label-md">Marks</th>
-<th class="p-4 font-label-md text-label-md">Status</th>
+<th class="p-4">Student</th>
+<th class="p-4">Roll Number</th>
+<th class="p-4">Class</th>
+<th class="p-4">Action</th>
+<th class="p-4">Status</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-outline-variant text-body-sm">
-<tr class="hover:bg-surface-container-lowest transition-colors">
-<td class="p-4 flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label-md text-label-md">AK</div>
-<span class="font-label-md text-label-md text-on-surface">Aditi Kapoor</span>
-</td>
-<td class="p-4 text-on-surface-variant">CS2023001</td>
-<td class="p-4 text-on-surface-variant">Data Structures</td>
-<td class="p-4 font-label-md text-label-md text-on-surface">88/100</td>
-<td class="p-4">
-<span class="inline-flex items-center px-2 py-1 rounded-full bg-[#e6f4ea] text-[#137333] font-label-sm text-label-sm">Pass</span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-lowest transition-colors">
-<td class="p-4 flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md">RS</div>
-<span class="font-label-md text-label-md text-on-surface">Rahul Singh</span>
-</td>
-<td class="p-4 text-on-surface-variant">CS2023015</td>
-<td class="p-4 text-on-surface-variant">Engineering Math</td>
-<td class="p-4 font-label-md text-label-md text-on-surface">92/100</td>
-<td class="p-4">
-<span class="inline-flex items-center px-2 py-1 rounded-full bg-[#e6f4ea] text-[#137333] font-label-sm text-label-sm">Pass</span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-lowest transition-colors">
-<td class="p-4 flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container flex items-center justify-center font-label-md text-label-md">PM</div>
-<span class="font-label-md text-label-md text-on-surface">Priya Mishra</span>
-</td>
-<td class="p-4 text-on-surface-variant">CS2023042</td>
-<td class="p-4 text-on-surface-variant">Data Structures</td>
-<td class="p-4 font-label-md text-label-md text-on-surface">34/100</td>
-<td class="p-4">
-<span class="inline-flex items-center px-2 py-1 rounded-full bg-error-container text-error font-label-sm text-label-sm">Fail</span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-lowest transition-colors">
-<td class="p-4 flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-label-md text-label-md">VJ</div>
-<span class="font-label-md text-label-md text-on-surface">Vikram Joshi</span>
-</td>
-<td class="p-4 text-on-surface-variant">ME2023011</td>
-<td class="p-4 text-on-surface-variant">Thermodynamics</td>
-<td class="p-4 font-label-md text-label-md text-on-surface">65/100</td>
-<td class="p-4">
-<span class="inline-flex items-center px-2 py-1 rounded-full bg-[#e6f4ea] text-[#137333] font-label-sm text-label-sm">Pass</span>
-</td>
-</tr>
+
+    {% for student in students %}
+
+    <tr class="hover:bg-surface-container-lowest transition-colors">
+
+        <!-- Student -->
+        <td class="p-4">
+            <a
+                href="{{ url_for('student_result', student_id=student.student_id) }}"
+                class="flex items-center gap-3 text-primary hover:underline"
+            >
+
+                <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label-md text-label-md">
+                    {{ student.name[0] }}
+                </div>
+
+                <span class="font-label-md text-label-md text-on-surface">
+                    {{ student.name }}
+                </span>
+
+            </a>
+        </td>
+
+        <!-- Roll Number -->
+        <td class="p-4 text-on-surface-variant">
+            {{ student.roll_no }}
+        </td>
+
+        <!-- Class -->
+        <td class="p-4 text-on-surface-variant">
+            {{ student.class }}
+        </td>
+
+        <!-- Action -->
+        <td class="p-4">
+            <a
+                href="{{ url_for('student_result', student_id=student.student_id) }}"
+                class="text-primary hover:underline"
+            >
+                View Result
+            </a>
+        </td>
+
+        <!-- Status -->
+        <td class="p-4">
+            <span class="inline-flex items-center px-2 py-1 rounded-full bg-[#e6f4ea] text-[#137333] font-label-sm text-label-sm">
+                Active
+            </span>
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
 </tbody>
 </table>
 </div>
