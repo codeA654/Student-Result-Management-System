@@ -41,9 +41,9 @@ CREATE TABLE results (
 
 INSERT INTO results (student_id, subject, marks, max_marks)
 VALUES
-(1, 'Mathematics', 78, 100),
-(1, 'Data Structures', 85, 100),
-(1, 'Python', 88, 100);
+(1, 'Mathematics', 99, 100),
+(1, 'Data Structures', 100, 100),
+(1, 'Python', 100, 100);
 
 SELECT * FROM teachers;
 SELECT * FROM students;
@@ -81,4 +81,23 @@ SELECT *
 FROM students
 JOIN results
 ON students.student_id = results.student_id
+WHERE students.student_id = 1;
+
+DELETE FROM results
+WHERE result_id BETWEEN 1 AND 6;
+
+SELECT
+    students.name,
+    students.roll_no,
+    students.class,
+    results.subject,
+    results.marks,
+    results.max_marks
+FROM students
+JOIN results
+ON students.student_id = results.student_id
+WHERE students.student_id = 1;
+
+UPDATE students
+SET name = 'Aryan Singh Chauhan'
 WHERE students.student_id = 1;
