@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Records Portal — Performance Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1D22;
+    --ink-soft:#5A5D66;
+    --paper:#F1EFE9;
+    --panel:#FFFFFF;
+    --navy-deep:#241C10;
+    --gold:#B08A4E;
+    --gold-soft:#E9DCC3;
+    --line:#E3E0D8;
+    --line-strong:#C6C1B3;
+    --good:#4C7A4A;
+    --good-bg:#E7EEE3;
+    --warn:#A83B32;
+    --warn-bg:#F3E3E1;
+    --mid:#8A6A2E;
+    --mid-bg:#F1E7D2;
+    --accent:#8A6428;
+    --accent-soft:#F1E7D2;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{min-height:100vh; background:var(--paper); font-family:'Inter',sans-serif; color:var(--ink);}
+  a{color:inherit;}
+
+  .topbar{
+    background:linear-gradient(180deg,#241C10,#3A2E17);
+    color:#F1EFE9;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px; position:sticky; top:0; z-index:20;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-glyph{
+    width:30px;height:30px;border-radius:50%;
+    border:1.5px solid var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-size:14px; color:var(--gold-soft); flex-shrink:0;
+  }
+  .brand-name{font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.1em; text-transform:uppercase; color:#C7C2B4;}
+  nav.primary-nav{display:flex; gap:6px;}
+  nav.primary-nav a{
+    text-decoration:none; font-size:13.5px; font-weight:500; color:#C7C2B4;
+    padding:8px 14px; border-radius:999px; transition:background .18s ease, color .18s ease;
+  }
+  nav.primary-nav a.active{background:rgba(241,239,233,0.1); color:#fff;}
+  nav.primary-nav a:hover{color:#fff;}
+  .who{display:flex; align-items:center; gap:12px;}
+  .who-id{text-align:right; line-height:1.3;}
+  .who-id .name{font-size:13.5px; font-weight:500; color:#fff;}
+  .who-id .dept{font-size:11px; font-family:'JetBrains Mono',monospace; color:#B9A98A;}
+  .avatar{
+    width:34px;height:34px;border-radius:50%; background:var(--gold-soft); color:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center; font-weight:600;font-size:13px; flex-shrink:0;
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:32px 28px 60px;}
+  .page-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
+  .page-head h1{font-family:'Fraunces',serif; font-weight:500; font-size:28px; margin:0 0 6px;}
+  .page-head p{margin:0; font-size:13.5px; color:var(--ink-soft);}
+
+  select.exam-select{
+    border:1px solid var(--line-strong); border-radius:8px; padding:9px 12px;
+    font-size:13.5px; font-family:'Inter',sans-serif; background:#FBFAF8; color:var(--ink); cursor:pointer;
+  }
+
+  .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; margin-bottom:28px;}
+  .stat-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px;}
+  .stat-card .label{font-size:11.5px; font-family:'JetBrains Mono',monospace; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:10px;}
+  .stat-card .value{font-family:'Fraunces',serif; font-size:28px; font-weight:500; line-height:1;}
+  .stat-card .sub{font-size:12px; color:var(--ink-soft); margin-top:8px;}
+  .stat-card.accent .value{color:var(--accent);}
+  .stat-card.good .value{color:var(--good);}
+  .stat-card.warn .value{color:var(--warn);}
+
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:24px; overflow:hidden;}
+  .panel-head{display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:12px;}
+  .panel-head h2{font-family:'Fraunces',serif; font-size:17px; font-weight:500; margin:0;}
+  .panel-head .desc{font-size:12.5px; color:var(--ink-soft); margin-top:3px;}
+
+  .tabs-inline{display:flex; gap:6px; padding:4px; background:#F7F6F2; border:1px solid var(--line-strong); border-radius:999px;}
+  .tab-btn{border:none; background:transparent; padding:8px 14px; font-size:12.5px; font-weight:500; color:var(--ink-soft); border-radius:999px; cursor:pointer; transition:background .18s ease, color .18s ease;}
+  .tab-btn.active{background:var(--panel); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,0.08);}
+
+  /* ---------- Subject grid ---------- */
+  .subject-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; padding:20px 22px;}
+  .subject-card{border:1px solid var(--line); border-radius:8px; padding:16px;}
+  .subject-card .subj-name{font-weight:500; font-size:14px; margin-bottom:10px;}
+  .subject-card .subj-avg{font-family:'Fraunces',serif; font-size:24px; font-weight:500;}
+  .subject-card .subj-meta{font-size:11.5px; color:var(--ink-soft); margin-top:4px;}
+  .subject-card.risk{border-color:var(--warn); background:#FDF6F5;}
+  .subject-card.strong{border-color:var(--good); background:#F6FAF4;}
+  .tag-row{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+  .tag{font-size:10.5px; font-family:'JetBrains Mono',monospace; padding:2px 7px; border-radius:999px;}
+  .tag.risk-tag{background:var(--warn-bg); color:var(--warn);}
+  .tag.strong-tag{background:var(--good-bg); color:var(--good);}
+
+  /* ---------- Trend table ---------- */
+  table.trend{width:100%; border-collapse:collapse;}
+  table.trend th{
+    text-align:left; font-size:11px; font-family:'JetBrains Mono',monospace; letter-spacing:0.05em; text-transform:uppercase;
+    color:var(--ink-soft); padding:12px 22px; border-bottom:1px solid var(--line); background:#FAF9F6;
+  }
+  table.trend td{padding:12px 22px; font-size:13.5px; border-bottom:1px solid var(--line); vertical-align:top;}
+  table.trend tr:last-child td{border-bottom:none;}
+  table.trend td.name-cell .roll{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-soft); display:block; margin-top:2px;}
+  .numeric{text-align:right; font-variant-numeric:tabular-nums;}
+
+  .delta{font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:3px;}
+  .delta.up{color:var(--good);}
+  .delta.down{color:var(--warn);}
+  .delta.flat{color:var(--ink-soft);}
+
+  .subj-chip-list{display:flex; flex-wrap:wrap; gap:5px;}
+  .subj-chip{font-size:11px; font-family:'JetBrains Mono',monospace; padding:3px 8px; border-radius:999px; white-space:nowrap;}
+  .subj-chip.up{background:var(--good-bg); color:var(--good);}
+  .subj-chip.down{background:var(--warn-bg); color:var(--warn);}
+
+  .overall-badge{font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; font-family:'JetBrains Mono',monospace;}
+  .overall-badge.improving{background:var(--good-bg); color:var(--good);}
+  .overall-badge.declining{background:var(--warn-bg); color:var(--warn);}
+  .overall-badge.steady{background:var(--mid-bg); color:var(--mid);}
+
+  /* ---------- Recommendation cards ---------- */
+  .rec-list{padding:8px 22px 20px;}
+  .rec-card{border-bottom:1px solid var(--line); padding:16px 0;}
+  .rec-card:last-child{border-bottom:none;}
+  .rec-top{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
+  .rec-top .rec-name{font-weight:500; font-size:14px;}
+  .rec-top .rec-roll{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-left:6px;}
+  .rec-note{font-size:13px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
+  .rec-focus{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;}
+  .focus-chip{font-size:11px; font-family:'JetBrains Mono',monospace; padding:3px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent);}
+
+  .empty-state{padding:36px 22px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
+
+  @media (max-width:820px){
+    nav.primary-nav{display:none;}
+    .topbar{padding:12px 18px;}
+    .wrap{padding:24px 16px 48px;}
+    table.trend{font-size:12.5px;}
+    table.trend th, table.trend td{padding:10px 14px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-glyph">R</div>
+    <div class="brand-name">Records Office</div>
+  </div>
+  <nav class="primary-nav" aria-label="Primary">
+    <a href="#">Dashboard</a>
+    <a href="#">My courses</a>
+    <a href="#" class="active">Analytics</a>
+    <a href="#">Grievances</a>
+  </nav>
+  <div class="who">
+    <div class="who-id">
+      <div class="name" id="whoName">—</div>
+      <div class="dept" id="whoDept">—</div>
+    </div>
+    <div class="avatar" id="whoAvatar">–</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>Performance analytics</h1>
+      <p id="examLine">&nbsp;</p>
+    </div>
+    <select class="exam-select" id="examSelect"></select>
+  </div>
+
+  <!-- Overview stats -->
+  <div class="stats" id="statsRow"></div>
+
+  <!-- Subject-level insights -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Subject-level insights</h2>
+        <div class="desc">Class average per subject &middot; red = needs attention, green = performing well</div>
+      </div>
+    </div>
+    <div class="subject-grid" id="subjectGrid"></div>
+  </div>
+
+  <!-- Student trend table -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Student performance trends</h2>
+        <div class="desc">Current vs. previous exam, by subject</div>
+      </div>
+      <div class="tabs-inline" id="trendFilterTabs">
+        <button class="tab-btn active" data-filter="all">All</button>
+        <button class="tab-btn" data-filter="improving">Improving</button>
+        <button class="tab-btn" data-filter="declining">Declining</button>
+        <button class="tab-btn" data-filter="steady">Steady</button>
+      </div>
+    </div>
+    <table class="trend">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th class="numeric">Previous avg</th>
+          <th class="numeric">Current avg</th>
+          <th class="numeric">Change</th>
+          <th>Improved in</th>
+          <th>Dropped in</th>
+          <th>Overall</th>
+        </tr>
+      </thead>
+      <tbody id="trendBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Individual recommendations -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Individual recommendations</h2>
+        <div class="desc">Suggested focus areas per student, generated from the trend above</div>
+      </div>
+    </div>
+    <div class="rec-list" id="recList"></div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA LAYER — SAMPLE DATA
+   No dataset was provided, so this uses illustrative exam scores.
+   Replace `examData` with your real records, keeping this shape:
+   { subjects: [...], exams: [{id,label},...],
+     students: [{ roll, name, scores: { examId: { subject: mark, ... } } }] }
+   Then everything below (stats, insights, trends, recommendations)
+   recalculates automatically — no other code needs to change.
+   ============================================================ */
+const examData = {
+  subjects: ["Data Structures", "Database Systems", "Operating Systems", "Mathematics", "Communication"],
+  exams: [
+    { id: "midterm1", label: "Midterm 1" },
+    { id: "midterm2", label: "Midterm 2" }
+  ],
+  students: [
+    { roll: "22CSE0101", name: "Ritika Sharma", scores: {
+      midterm1: { "Data Structures": 78, "Database Systems": 82, "Operating Systems": 70, "Mathematics": 65, "Communication": 88 },
+      midterm2: { "Data Structures": 85, "Database Systems": 80, "Operating Systems": 74, "Mathematics": 60, "Communication": 90 }
+    }},
+    { roll: "22CSE0102", name: "Aman Verma", scores: {
+      midterm1: { "Data Structures": 55, "Database Systems": 60, "Operating Systems": 58, "Mathematics": 72, "Communication": 65 },
+      midterm2: { "Data Structures": 48, "Database Systems": 52, "Operating Systems": 50, "Mathematics": 75, "Communication": 63 }
+    }},
+    { roll: "22CSE0103", name: "Priya Nair", scores: {
+      midterm1: { "Data Structures": 90, "Database Systems": 88, "Operating Systems": 85, "Mathematics": 91, "Communication": 82 },
+      midterm2: { "Data Structures": 92, "Database Systems": 90, "Operating Systems": 89, "Mathematics": 93, "Communication": 84 }
+    }},
+    { roll: "22CSE0104", name: "Karan Malhotra", scores: {
+      midterm1: { "Data Structures": 40, "Database Systems": 45, "Operating Systems": 38, "Mathematics": 42, "Communication": 55 },
+      midterm2: { "Data Structures": 35, "Database Systems": 40, "Operating Systems": 30, "Mathematics": 38, "Communication": 50 }
+    }},
+    { roll: "22CSE0105", name: "Sneha Iyer", scores: {
+      midterm1: { "Data Structures": 70, "Database Systems": 68, "Operating Systems": 72, "Mathematics": 66, "Communication": 75 },
+      midterm2: { "Data Structures": 71, "Database Systems": 69, "Operating Systems": 70, "Mathematics": 68, "Communication": 74 }
+    }},
+    { roll: "22CSE0147", name: "Aniket Pandey", scores: {
+      midterm1: { "Data Structures": 82, "Database Systems": 76, "Operating Systems": 60, "Mathematics": 70, "Communication": 80 },
+      midterm2: { "Data Structures": 88, "Database Systems": 79, "Operating Systems": 55, "Mathematics": 74, "Communication": 83 }
+    }}
+  ]
+};
+
+const CURRENT_EXAM = "midterm2";
+const PREVIOUS_EXAM = "midterm1";
+const IMPROVE_THRESHOLD = 3;   // points, to call a subject "improved"
+const DROP_THRESHOLD = 3;      // points, to call a subject "dropped"
+const RISK_AVG = 55;           // class subject average below this = needs attention
+const STRONG_AVG = 80;         // class subject average above this = performing well
+
+let activeFilter = "all";
+
+/* ============================================================
+   COMPUTATION HELPERS
+   ============================================================ */
+function avgOf(scoreObj){
+  const vals = Object.values(scoreObj);
+  return vals.reduce((a,b) => a+b, 0) / vals.length;
+}
+
+function studentTrend(student){
+  const prev = student.scores[PREVIOUS_EXAM];
+  const curr = student.scores[CURRENT_EXAM];
+  const prevAvg = avgOf(prev);
+  const currAvg = avgOf(curr);
+  const change = currAvg - prevAvg;
+
+  const improved = [], dropped = [];
+  examData.subjects.forEach(subj => {
+    const d = curr[subj] - prev[subj];
+    if (d >= IMPROVE_THRESHOLD) improved.push({ subject: subj, delta: d });
+    else if (d <= -DROP_THRESHOLD) dropped.push({ subject: subj, delta: d });
+  });
+
+  let overall = "steady";
+  if (change >= IMPROVE_THRESHOLD) overall = "improving";
+  else if (change <= -DROP_THRESHOLD) overall = "declining";
+
+  return { prevAvg, currAvg, change, improved, dropped, overall };
+}
+
+function subjectClassStats(subject){
+  const currentScores = examData.students.map(s => s.scores[CURRENT_EXAM][subject]);
+  const avg = currentScores.reduce((a,b)=>a+b,0) / currentScores.length;
+  const struggling = examData.students
+    .filter(s => s.scores[CURRENT_EXAM][subject] < RISK_AVG)
+    .map(s => s.name);
+  const excelling = examData.students
+    .filter(s => s.scores[CURRENT_EXAM][subject] >= STRONG_AVG)
+    .map(s => s.name);
+  return { avg, struggling, excelling };
+}
+
+/* ============================================================
+   RENDER: header + exam selector
+   ============================================================ */
+function renderHeader(){
+  document.getElementById('whoName').textContent = "Dr. Meera Kapoor";
+  document.getElementById('whoDept').textContent = "Computer Science & Engineering";
+  document.getElementById('whoAvatar').textContent = "MK";
+  document.getElementById('examLine').textContent =
+    `Comparing ${examData.exams.find(e=>e.id===CURRENT_EXAM).label} against ${examData.exams.find(e=>e.id===PREVIOUS_EXAM).label} · CS301 Section A`;
+
+  const select = document.getElementById('examSelect');
+  select.innerHTML = examData.exams.map(e =>
+    `<option value="${e.id}" ${e.id===CURRENT_EXAM ? 'selected':''}>${e.label}${e.id===CURRENT_EXAM ? ' (current)':''}</option>`
+  ).join('');
+}
+
+/* ============================================================
+   RENDER: overview stats
+   ============================================================ */
+function renderStats(){
+  const trends = examData.students.map(studentTrend);
+  const improvingCount = trends.filter(t => t.overall === "improving").length;
+  const decliningCount = trends.filter(t => t.overall === "declining").length;
+  const classAvgCurrent = (trends.reduce((a,t)=>a+t.currAvg,0) / trends.length).toFixed(1);
+  const classAvgChange = (trends.reduce((a,t)=>a+t.change,0) / trends.length);
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card accent">
+      <div class="label">Class average (current)</div>
+      <div class="value">${classAvgCurrent}</div>
+      <div class="sub">${classAvgChange >= 0 ? '+' : ''}${classAvgChange.toFixed(1)} vs previous exam</div>
+    </div>
+    <div class="stat-card good">
+      <div class="label">Students improving</div>
+      <div class="value">${improvingCount}</div>
+      <div class="sub">of ${trends.length} students</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="label">Students declining</div>
+      <div class="value">${decliningCount}</div>
+      <div class="sub">Needs check-in</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Subjects tracked</div>
+      <div class="value">${examData.subjects.length}</div>
+      <div class="sub">Across this course</div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   RENDER: subject-level insights
+   ============================================================ */
+function renderSubjectGrid(){
+  const grid = document.getElementById('subjectGrid');
+  grid.innerHTML = examData.subjects.map(subj => {
+    const stats = subjectClassStats(subj);
+    const cls = stats.avg < RISK_AVG ? "risk" : (stats.avg >= STRONG_AVG ? "strong" : "");
+    return `
+      <div class="subject-card ${cls}">
+        <div class="subj-name">${subj}</div>
+        <div class="subj-avg">${stats.avg.toFixed(1)}</div>
+        <div class="subj-meta">Class average</div>
+        <div class="tag-row">
+          ${stats.struggling.length ? `<span class="tag risk-tag">${stats.struggling.length} struggling</span>` : ''}
+          ${stats.excelling.length ? `<span class="tag strong-tag">${stats.excelling.length} excelling</span>` : ''}
+          ${(!stats.struggling.length && !stats.excelling.length) ? `<span class="tag" style="background:var(--mid-bg); color:var(--mid);">On track</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: student trend table
+   ============================================================ */
+function renderTrendTable(){
+  const body = document.getElementById('trendBody');
+  const rows = examData.students
+    .map(student => ({ student, trend: studentTrend(student) }))
+    .filter(({trend}) => activeFilter === "all" || trend.overall === activeFilter);
+
+  if (!rows.length){
+    body.innerHTML = `<tr><td colspan="7"><div class="empty-state">No students match this filter.</div></td></tr>`;
+    return;
+  }
+
+  body.innerHTML = rows.map(({student, trend}) => {
+    const changeClass = trend.change > 0.4 ? "up" : (trend.change < -0.4 ? "down" : "flat");
+    const arrow = changeClass === "up" ? "▲" : (changeClass === "down" ? "▼" : "•");
+    return `
+      <tr>
+        <td class="name-cell">${student.name}<span class="roll">${student.roll}</span></td>
+        <td class="numeric">${trend.prevAvg.toFixed(1)}</td>
+        <td class="numeric">${trend.currAvg.toFixed(1)}</td>
+        <td class="numeric"><span class="delta ${changeClass}">${arrow} ${Math.abs(trend.change).toFixed(1)}</span></td>
+        <td>
+          <div class="subj-chip-list">
+            ${trend.improved.length ? trend.improved.map(i => `<span class="subj-chip up">${i.subject} +${i.delta}</span>`).join('') : '<span style="color:var(--ink-soft); font-size:12px;">—</span>'}
+          </div>
+        </td>
+        <td>
+          <div class="subj-chip-list">
+            ${trend.dropped.length ? trend.dropped.map(d => `<span class="subj-chip down">${d.subject} ${d.delta}</span>`).join('') : '<span style="color:var(--ink-soft); font-size:12px;">—</span>'}
+          </div>
+        </td>
+        <td><span class="overall-badge ${trend.overall}">${trend.overall}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: individual recommendations
+   ============================================================ */
+function renderRecommendations(){
+  const list = document.getElementById('recList');
+  list.innerHTML = examData.students.map(student => {
+    const trend = studentTrend(student);
+    const curr = student.scores[CURRENT_EXAM];
+    const weakest = examData.subjects.reduce((a,b) => curr[a] < curr[b] ? a : b);
+    const strongest = examData.subjects.reduce((a,b) => curr[a] > curr[b] ? a : b);
+
+    let note = "";
+    if (trend.overall === "declining"){
+      note = `Overall average dropped ${Math.abs(trend.change).toFixed(1)} points since the last exam${trend.dropped.length ? `, most notably in ${trend.dropped.map(d=>d.subject).join(', ')}` : ''}. Worth a check-in to understand what changed.`;
+    } else if (trend.overall === "improving"){
+      note = `Trending upward, up ${trend.change.toFixed(1)} points overall${trend.improved.length ? `, driven by gains in ${trend.improved.map(i=>i.subject).join(', ')}` : ''}. Good trajectory to reinforce.`;
+    } else {
+      note = `Performance has stayed steady across both exams, with ${strongest} as the strongest subject and ${weakest} needing the most attention.`;
+    }
+
+    const focusSubjects = [...new Set([
+      ...trend.dropped.map(d => d.subject),
+      ...(curr[weakest] < RISK_AVG ? [weakest] : [])
+    ])];
+
+    return `
+      <div class="rec-card">
+        <div class="rec-top">
+          <div><span class="rec-name">${student.name}</span><span class="rec-roll">${student.roll}</span></div>
+          <span class="overall-badge ${trend.overall}">${trend.overall}</span>
+        </div>
+        <div class="rec-note">${note}</div>
+        ${focusSubjects.length ? `
+          <div class="rec-focus">
+            ${focusSubjects.map(s => `<span class="focus-chip">Focus: ${s}</span>`).join('')}
+          </div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================
+   CONTROLLER
+   ============================================================ */
+function renderAll(){
+  renderStats();
+  renderSubjectGrid();
+  renderTrendTable();
+  renderRecommendations();
+}
+
+function init(){
+  renderHeader();
+  renderAll();
+
+  document.querySelectorAll('#trendFilterTabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#trendFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderTrendTable();
+    });
+  });
+
+  document.getElementById('examSelect').addEventListener('change', () => {
+    // In a real build, changing this would shift which two exams are compared.
+    // Left as a no-op here since the sample data only has two exams.
+  });
+}
+
+init();
+</script>
+</body>
+</html>
