@@ -1,372 +1,717 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Records Portal — Faculty Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1D22;
+    --ink-soft:#5A5D66;
+    --paper:#F1EFE9;
+    --panel:#FFFFFF;
+    --navy:#1E2A47;
+    --navy-deep:#241C10;
+    --gold:#B08A4E;
+    --gold-soft:#E9DCC3;
+    --line:#E3E0D8;
+    --line-strong:#C6C1B3;
+    --good:#4C7A4A;
+    --good-bg:#E7EEE3;
+    --warn:#A83B32;
+    --warn-bg:#F3E3E1;
+    --mid:#8A6A2E;
+    --mid-bg:#F1E7D2;
+    --accent:#8A6428;
+    --accent-soft:#F1E7D2;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:var(--paper);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+  }
+  a{color:inherit;}
 
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>MPEC Teacher Result Dashboard</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "secondary": "#4c616c",
-                        "on-secondary": "#ffffff",
-                        "surface-container": "#edeeef",
-                        "on-secondary-fixed-variant": "#354a53",
-                        "on-primary-fixed-variant": "#343d96",
-                        "inverse-on-surface": "#f0f1f2",
-                        "on-surface": "#191c1d",
-                        "primary-container": "#1a237e",
-                        "surface-bright": "#f8f9fa",
-                        "inverse-surface": "#2e3132",
-                        "surface-container-lowest": "#ffffff",
-                        "primary-fixed": "#e0e0ff",
-                        "surface-dim": "#d9dadb",
-                        "tertiary-container": "#402c00",
-                        "surface-container-highest": "#e1e3e4",
-                        "on-secondary-container": "#526772",
-                        "on-surface-variant": "#454652",
-                        "on-tertiary": "#ffffff",
-                        "error-container": "#ffdad6",
-                        "secondary-fixed": "#cfe6f2",
-                        "background": "#f8f9fa",
-                        "primary-fixed-dim": "#bdc2ff",
-                        "on-tertiary-fixed": "#261900",
-                        "on-tertiary-container": "#b6924c",
-                        "tertiary-fixed-dim": "#e9c176",
-                        "on-error-container": "#93000a",
-                        "secondary-container": "#cfe6f2",
-                        "error": "#ba1a1a",
-                        "on-primary-fixed": "#000767",
-                        "on-primary": "#ffffff",
-                        "surface-container-high": "#e7e8e9",
-                        "tertiary": "#251800",
-                        "secondary-fixed-dim": "#b4cad6",
-                        "outline": "#767683",
-                        "on-error": "#ffffff",
-                        "on-background": "#191c1d",
-                        "on-primary-container": "#8690ee",
-                        "surface-tint": "#4c56af",
-                        "surface-variant": "#e1e3e4",
-                        "tertiary-fixed": "#ffdea5",
-                        "primary": "#000666",
-                        "surface": "#f8f9fa",
-                        "inverse-primary": "#bdc2ff",
-                        "surface-container-low": "#f3f4f5",
-                        "outline-variant": "#c6c5d4",
-                        "on-secondary-fixed": "#071e27",
-                        "on-tertiary-fixed-variant": "#5d4201"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    "spacing": {
-                        "base": "8px",
-                        "login-card-width": "400px",
-                        "md": "24px",
-                        "container-max": "1200px",
-                        "xs": "4px",
-                        "xl": "64px",
-                        "sm": "12px",
-                        "lg": "40px"
-                    },
-                    "fontFamily": {
-                        "headline-lg-mobile": ["Inter"],
-                        "label-sm": ["Inter"],
-                        "headline-lg": ["Inter"],
-                        "title-md": ["Inter"],
-                        "body-lg": ["Inter"],
-                        "label-md": ["Inter"],
-                        "display-lg": ["Inter"],
-                        "body-sm": ["Inter"]
-                    },
-                    "fontSize": {
-                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
-                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
-                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                        "title-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
-                    }
-                }
-            }
-        }
-    </script>
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:linear-gradient(180deg,#241C10,#3A2E17);
+    color:#F1EFE9;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 28px;
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-glyph{
+    width:30px;height:30px;border-radius:50%;
+    border:1.5px solid var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:14px;
+    color:var(--gold-soft);
+    flex-shrink:0;
+  }
+  .brand-name{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:#C7C2B4;
+  }
+  nav.primary-nav{display:flex; gap:6px;}
+  nav.primary-nav a{
+    text-decoration:none;
+    font-size:13.5px;
+    font-weight:500;
+    color:#C7C2B4;
+    padding:8px 14px;
+    border-radius:999px;
+    transition:background .18s ease, color .18s ease;
+  }
+  nav.primary-nav a.active{background:rgba(241,239,233,0.1); color:#fff;}
+  nav.primary-nav a:hover{color:#fff;}
+  .who{display:flex; align-items:center; gap:12px;}
+  .who-id{text-align:right; line-height:1.3;}
+  .who-id .name{font-size:13.5px; font-weight:500; color:#fff;}
+  .who-id .dept{font-size:11px; font-family:'JetBrains Mono',monospace; color:#B9A98A;}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--gold-soft);
+    color:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:600;font-size:13px;
+    flex-shrink:0;
+  }
+
+  .wrap{max-width:1120px; margin:0 auto; padding:32px 28px 60px;}
+
+  .page-head{margin-bottom:28px;}
+  .page-head h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:28px;
+    margin:0 0 6px;
+  }
+  .page-head p{margin:0; font-size:13.5px; color:var(--ink-soft);}
+
+  /* ---------- Summary cards ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:16px;
+    margin-bottom:32px;
+  }
+  .stat-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .stat-card .label{
+    font-size:11.5px;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .stat-card .value{
+    font-family:'Fraunces',serif;
+    font-size:30px;
+    font-weight:500;
+    line-height:1;
+  }
+  .stat-card .sub{font-size:12px; color:var(--ink-soft); margin-top:8px;}
+  .stat-card.accent .value{color:var(--accent);}
+  .stat-card.warn .value{color:var(--warn);}
+
+  /* ---------- Panel shell ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:24px;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 22px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .panel-head h2{font-family:'Fraunces',serif; font-size:18px; font-weight:500; margin:0;}
+  .panel-head .desc{font-size:12.5px; color:var(--ink-soft); margin-top:3px;}
+
+  /* ---------- Course list ---------- */
+  .course-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 22px;
+    border-bottom:1px solid var(--line);
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .course-row:last-child{border-bottom:none;}
+  .course-row.active-row{background:#FBF8F1;}
+  .course-info .code{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .course-info .name{font-size:14.5px; font-weight:500; margin-top:2px;}
+  .course-info .meta{font-size:12px; color:var(--ink-soft); margin-top:3px;}
+  .course-actions{display:flex; align-items:center; gap:10px;}
+
+  .status-chip{
+    font-size:11.5px;
+    font-family:'JetBrains Mono',monospace;
+    padding:4px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .status-chip.draft{background:var(--mid-bg); color:var(--mid);}
+  .status-chip.submitted{background:var(--accent-soft); color:var(--accent);}
+  .status-chip.locked{background:var(--good-bg); color:var(--good);}
+
+  .btn{
+    border:none;
+    border-radius:8px;
+    padding:9px 15px;
+    font-size:13px;
+    font-weight:500;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    transition:filter .18s ease, transform .12s ease, opacity .18s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{filter:brightness(1.1);}
+  .btn-ghost{background:transparent; color:var(--accent); border:1px solid var(--line-strong);}
+  .btn-ghost:hover{background:var(--accent-soft);}
+  .btn:disabled{opacity:0.45; cursor:not-allowed;}
+
+  /* ---------- Mark entry grid ---------- */
+  .grid-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 22px;
+    background:#FAF9F6;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .grid-toolbar .hint{font-size:12px; color:var(--ink-soft);}
+
+  table.grid{width:100%; border-collapse:collapse;}
+  table.grid th{
+    text-align:left;
+    font-size:11px;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:12px 22px;
+    border-bottom:1px solid var(--line);
+    background:#FAF9F6;
+  }
+  table.grid td{padding:10px 22px; font-size:13.5px; border-bottom:1px solid var(--line);}
+  table.grid tr:last-child td{border-bottom:none;}
+  table.grid td.roll{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ink-soft);}
+  th.numeric, td.numeric{text-align:right;}
+
+  input.mark-input{
+    width:64px;
+    text-align:right;
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    padding:7px 9px;
+    font-size:13.5px;
+    font-family:'JetBrains Mono',monospace;
+    background:#FBFAF8;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  input.mark-input:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+    background:#fff;
+  }
+  input.mark-input.invalid{border-color:var(--warn);}
+  input.mark-input:disabled{background:#F3F1EC; color:var(--ink-soft); cursor:not-allowed;}
+
+  .computed-total{font-variant-numeric:tabular-nums; font-weight:500;}
+  .grade-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:34px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .grade-pill.good{background:var(--good-bg); color:var(--good);}
+  .grade-pill.mid{background:var(--mid-bg); color:var(--mid);}
+  .grade-pill.fail{background:var(--warn-bg); color:var(--warn);}
+
+  .grid-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    padding:16px 22px;
+    background:#FAF9F6;
+    border-top:1px solid var(--line);
+  }
+
+  /* ---------- Analytics ---------- */
+  .analytics-wrap{padding:22px; display:grid; grid-template-columns:1.3fr 1fr; gap:28px;}
+  .dist-bars{display:flex; align-items:flex-end; gap:14px; height:120px;}
+  .dist-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end;}
+  .dist-bar{width:100%; max-width:40px; background:var(--accent-soft); border-radius:6px 6px 3px 3px; position:relative;}
+  .dist-bar.fail-bar{background:var(--warn-bg);}
+  .dist-count{position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--ink-soft);}
+  .dist-label{font-size:11px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace;}
+
+  .kpi-list{display:flex; flex-direction:column; gap:14px; justify-content:center;}
+  .kpi-row{display:flex; justify-content:space-between; align-items:baseline; font-size:13.5px;}
+  .kpi-row .kpi-label{color:var(--ink-soft);}
+  .kpi-row .kpi-value{font-family:'Fraunces',serif; font-size:19px; font-weight:500;}
+
+  .empty-state{padding:36px 22px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
+
+  @media (max-width:820px){
+    nav.primary-nav{display:none;}
+    .topbar{padding:12px 18px;}
+    .wrap{padding:24px 16px 48px;}
+    table.grid{font-size:12.5px;}
+    table.grid th, table.grid td{padding:9px 14px;}
+    .analytics-wrap{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .btn, input.mark-input{transition:none;}
+  }
+</style>
 </head>
-<body class="bg-background text-on-background font-body-sm antialiased h-screen flex overflow-hidden">
-<!-- TopNavBar -->
-<header class="bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-md h-16 fixed top-0 z-50">
-<div class="flex items-center gap-sm">
-<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">school</span>
-<span class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary-fixed-dim">MPEC Faculty Portal</span>
-</div>
-<div class="flex items-center gap-md">
-<div class="relative hidden md:block">
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-<input class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-full text-body-sm font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64 transition-all" placeholder="Search students, subjects..." type="text"/>
-</div>
-<button class="p-2 text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant transition-colors rounded-full cursor-pointer active:opacity-80">
-<span class="material-symbols-outlined">notifications</span>
-</button>
-<button class="p-2 text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant transition-colors rounded-full cursor-pointer active:opacity-80">
-<span class="material-symbols-outlined">help</span>
-</button>
-<div class="h-8 w-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-md text-label-md overflow-hidden border border-outline-variant">
-<img alt="Teacher Profile Picture" class="w-full h-full object-cover" data-alt="A professional headshot of a college professor, clean lighting, wearing a navy blazer, academic setting background, modern corporate style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6jB-YXiTGQo6scuIusuOAK6OgKJ4vE4sGoH4Gt7xuJBXWo5GpjCbftehAzCGo1DAjfbR3vZf9P3p4_qjYlR78xfnt9F43Mn1hFNWpfBEq4Saqk5rTrLoNdYxrRNn9WcepZq4PvVDmVGUDlAEjVWAQDCbZQY5pIqdee-XBrgkyMYxi5kiAVcInhw6Qh1XyvROjUUkkPkGZYRhcL6mLaA_HktDAVLpi3PLhBNq-EQyIchhchUv1e_Ik"/>
-</div>
-</div>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-glyph">R</div>
+    <div class="brand-name">Records Office</div>
+  </div>
+  <nav class="primary-nav" aria-label="Primary">
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">My courses</a>
+    <a href="#">Grievances</a>
+    <a href="#">Profile</a>
+  </nav>
+  <div class="who">
+    <div class="who-id">
+      <div class="name" id="whoName">—</div>
+      <div class="dept" id="whoDept">—</div>
+    </div>
+    <div class="avatar" id="whoAvatar">–</div>
+  </div>
 </header>
-<!-- SideNavBar -->
-<nav class="hidden md:flex bg-surface-bright dark:bg-on-surface border-r border-outline-variant dark:border-outline fixed left-0 h-full w-64 flex-col py-md px-sm pt-20 z-40">
-<div class="mb-xl px-4 flex items-center gap-3">
-<div class="w-10 h-10 rounded bg-primary flex items-center justify-center text-on-primary shadow-sm">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">assured_workload</span>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <h1>Your courses</h1>
+    <p id="termLine">&nbsp;</p>
+  </div>
+
+  <!-- Summary stat cards -->
+  <div class="stats" id="statsRow"></div>
+
+  <!-- Course list -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Assigned courses</h2>
+        <div class="desc">Select a course to enter or review marks</div>
+      </div>
+    </div>
+    <div id="courseList"></div>
+  </div>
+
+  <!-- Mark entry grid -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 id="gridTitle">Mark entry</h2>
+        <div class="desc" id="gridDesc">Select a course above to begin</div>
+      </div>
+      <span class="status-chip" id="gridStatusChip"></span>
+    </div>
+    <div class="grid-toolbar">
+      <span class="hint">Max marks — Internal: 30 &middot; External: 70</span>
+      <span class="hint" id="unsavedHint" style="display:none; color:var(--warn);">Unsaved changes</span>
+    </div>
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Roll no.</th>
+          <th>Student name</th>
+          <th class="numeric">Internal (30)</th>
+          <th class="numeric">External (70)</th>
+          <th class="numeric">Total</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody id="gridBody"></tbody>
+    </table>
+    <div class="grid-footer">
+      <button class="btn btn-ghost" id="saveDraftBtn">Save draft</button>
+      <button class="btn btn-primary" id="submitBtn">Submit for approval</button>
+    </div>
+  </div>
+
+  <!-- Class analytics -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Class analytics</h2>
+        <div class="desc" id="analyticsDesc">Grade distribution for the selected course</div>
+      </div>
+    </div>
+    <div class="analytics-wrap" id="analyticsWrap"></div>
+  </div>
+
 </div>
-<div>
-<h2 class="font-title-md text-title-md font-bold text-primary dark:text-primary-fixed-dim leading-none">MPEC Kanpur</h2>
-<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Engineering Excellence</p>
-</div>
-</div>
-<ul class="flex-1 flex flex-col gap-xs">
-<li>
-<a class="flex items-center gap-3 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg px-4 py-3 scale-95 active:scale-100 transition-transform font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
-                    Dashboard
-                </a>
-</li>
-<li>
-<a class="flex items-center gap-3 text-on-surface-variant dark:text-surface-variant px-4 py-3 hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant transition-all rounded-lg scale-95 active:scale-100 font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined">group</span>
-                    Student Records
-                </a>
-</li>
-<li>
-<a class="flex items-center gap-3 text-on-surface-variant dark:text-surface-variant px-4 py-3 hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant transition-all rounded-lg scale-95 active:scale-100 font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined">edit_note</span>
-                    Grade Entry
-                </a>
-</li>
-<li>
-<a class="flex items-center gap-3 text-on-surface-variant dark:text-surface-variant px-4 py-3 hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant transition-all rounded-lg scale-95 active:scale-100 font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined">calendar_today</span>
-                    Class Schedule
-                </a>
-</li>
-<li>
-<a class="flex items-center gap-3 text-on-surface-variant dark:text-surface-variant px-4 py-3 hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant transition-all rounded-lg scale-95 active:scale-100 font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined">analytics</span>
-                    Reports
-                </a>
-</li>
-</ul>
-<div class="mt-auto flex flex-col gap-xs pt-4 border-t border-outline-variant">
-<a class="flex items-center gap-3 text-on-surface-variant dark:text-surface-variant px-4 py-3 hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant transition-all rounded-lg scale-95 active:scale-100 font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined">settings</span>
-                Settings
-            </a>
-<a class="flex items-center gap-3 text-on-surface-variant dark:text-surface-variant px-4 py-3 hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant transition-all rounded-lg scale-95 active:scale-100 font-label-md text-label-md" href="#">
-<span class="material-symbols-outlined">logout</span>
-                Logout
-            </a>
-<div class="mt-4 px-4 flex items-center justify-center gap-2 text-primary font-label-sm text-label-sm bg-primary-fixed/20 py-2 rounded">
-<span class="material-symbols-outlined text-[16px]">lock</span>
-                Secure Session
+
+<script>
+/* ============================================================
+   DATA LAYER
+   Replace this object with a fetch() to your faculty API, e.g.:
+   const facultyData = await fetch('/api/faculty/me/courses').then(r => r.json());
+   Each course carries its own roster with internal/external marks.
+   Marks are editable only while status is "draft".
+   ============================================================ */
+const facultyData = {
+  name: "Dr. Meera Kapoor",
+  department: "Computer Science & Engineering",
+  term: "Semester 3 · Academic Year 2026–27",
+  courses: [
+    {
+      id: "cs301",
+      code: "CS301",
+      name: "Data Structures & Algorithms",
+      section: "Section A",
+      deadline: "2 Sept 2026",
+      status: "draft",
+      students: [
+        { roll: "22CSE0101", name: "Ritika Sharma", internal: 27, external: 61 },
+        { roll: "22CSE0102", name: "Aman Verma", internal: 22, external: 48 },
+        { roll: "22CSE0103", name: "Priya Nair", internal: 29, external: 66 },
+        { roll: "22CSE0104", name: "Karan Malhotra", internal: 15, external: 22 },
+        { roll: "22CSE0105", name: "Sneha Iyer", internal: 25, external: 58 },
+        { roll: "22CSE0147", name: "Aniket Pandey", internal: 28, external: 64 }
+      ]
+    },
+    {
+      id: "cs305",
+      code: "CS305",
+      name: "Data Structures Lab",
+      section: "Section A",
+      deadline: "30 Aug 2026",
+      status: "submitted",
+      students: [
+        { roll: "22CSE0101", name: "Ritika Sharma", internal: 28, external: 60 },
+        { roll: "22CSE0102", name: "Aman Verma", internal: 24, external: 55 },
+        { roll: "22CSE0103", name: "Priya Nair", internal: 29, external: 63 },
+        { roll: "22CSE0104", name: "Karan Malhotra", internal: 20, external: 40 },
+        { roll: "22CSE0105", name: "Sneha Iyer", internal: 26, external: 57 },
+        { roll: "22CSE0147", name: "Aniket Pandey", internal: 27, external: 62 }
+      ]
+    },
+    {
+      id: "cs210",
+      code: "CS210",
+      name: "Digital Logic Design",
+      section: "Section B",
+      deadline: "22 Aug 2026",
+      status: "locked",
+      students: [
+        { roll: "22CSE0201", name: "Divya Rao", internal: 26, external: 59 },
+        { roll: "22CSE0202", name: "Rohan Gupta", internal: 21, external: 45 },
+        { roll: "22CSE0203", name: "Ishaan Bose", internal: 28, external: 65 }
+      ]
+    }
+  ]
+};
+
+/* ============================================================
+   GRADING LOGIC
+   ============================================================ */
+function gradeFor(total){
+  if (total < 40) return "F";
+  if (total < 55) return "C";
+  if (total < 65) return "B";
+  if (total < 75) return "B+";
+  if (total < 85) return "A";
+  return "A+";
+}
+function gradeClass(grade){
+  if (grade === "F") return "fail";
+  if (["A+", "A"].includes(grade)) return "good";
+  return "mid";
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let activeCourseId = facultyData.courses[0].id;
+let dirty = false;
+
+function getCourse(id){
+  return facultyData.courses.find(c => c.id === id);
+}
+
+/* ============================================================
+   RENDER: header + stats
+   ============================================================ */
+function renderHeader(data){
+  document.getElementById('whoName').textContent = data.name;
+  document.getElementById('whoDept').textContent = data.department;
+  document.getElementById('whoAvatar').textContent = data.name.replace('Dr. ','').split(' ').map(n => n[0]).slice(0,2).join('');
+  document.getElementById('termLine').textContent = data.term;
+}
+
+function renderStats(data){
+  const pending = data.courses.filter(c => c.status !== "locked").length;
+  const totalStudents = data.courses.reduce((s, c) => s + c.students.length, 0);
+  const overdue = data.courses.filter(c => c.status === "draft").length;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card accent">
+      <div class="label">Assigned courses</div>
+      <div class="value">${data.courses.length}</div>
+      <div class="sub">This term</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Awaiting approval</div>
+      <div class="value">${pending}</div>
+      <div class="sub">Not yet locked by admin</div>
+    </div>
+    <div class="stat-card ${overdue ? 'warn' : ''}">
+      <div class="label">Drafts pending submission</div>
+      <div class="value">${overdue}</div>
+      <div class="sub">Needs your action</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Students graded</div>
+      <div class="value">${totalStudents}</div>
+      <div class="sub">Across all sections</div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   RENDER: course list
+   ============================================================ */
+function renderCourseList(data, activeId){
+  const list = document.getElementById('courseList');
+  list.innerHTML = data.courses.map(c => `
+    <div class="course-row ${c.id === activeId ? 'active-row' : ''}">
+      <div class="course-info">
+        <div class="code">${c.code} &middot; ${c.section}</div>
+        <div class="name">${c.name}</div>
+        <div class="meta">${c.students.length} students &middot; Deadline ${c.deadline}</div>
+      </div>
+      <div class="course-actions">
+        <span class="status-chip ${c.status}">${statusLabel(c.status)}</span>
+        <button class="btn btn-ghost select-course-btn" data-course="${c.id}">
+          ${c.status === "locked" ? "View marks" : "Enter marks"}
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.select-course-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (dirty && !confirm('You have unsaved changes for the current course. Switch anyway?')) return;
+      setActiveCourse(btn.dataset.course);
+    });
+  });
+}
+
+function statusLabel(status){
+  return { draft: "Draft", submitted: "Submitted", locked: "Locked & published" }[status] || status;
+}
+
+/* ============================================================
+   RENDER: mark-entry grid
+   ============================================================ */
+function renderGrid(course){
+  const editable = course.status === "draft";
+  document.getElementById('gridTitle').textContent = `Mark entry — ${course.code}`;
+  document.getElementById('gridDesc').textContent = `${course.name} · ${course.section}`;
+  const chip = document.getElementById('gridStatusChip');
+  chip.textContent = statusLabel(course.status);
+  chip.className = `status-chip ${course.status}`;
+
+  document.getElementById('gridBody').innerHTML = course.students.map((s, i) => {
+    const total = s.internal + s.external;
+    const grade = gradeFor(total);
+    return `
+      <tr>
+        <td class="roll">${s.roll}</td>
+        <td>${s.name}</td>
+        <td class="numeric">
+          <input type="number" class="mark-input" min="0" max="30"
+                 data-idx="${i}" data-field="internal" value="${s.internal}"
+                 ${editable ? '' : 'disabled'}>
+        </td>
+        <td class="numeric">
+          <input type="number" class="mark-input" min="0" max="70"
+                 data-idx="${i}" data-field="external" value="${s.external}"
+                 ${editable ? '' : 'disabled'}>
+        </td>
+        <td class="numeric computed-total" id="total-${i}">${total}</td>
+        <td><span class="grade-pill ${gradeClass(grade)}" id="grade-${i}">${grade}</span></td>
+      </tr>
+    `;
+  }).join('');
+
+  const saveBtn = document.getElementById('saveDraftBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  saveBtn.disabled = !editable;
+  submitBtn.disabled = !editable;
+  submitBtn.textContent = course.status === "locked" ? "Locked by admin" : (course.status === "submitted" ? "Already submitted" : "Submit for approval");
+
+  if (editable){
+    document.querySelectorAll('#gridBody input.mark-input').forEach(input => {
+      input.addEventListener('input', onMarkEdit);
+    });
+  }
+  dirty = false;
+  document.getElementById('unsavedHint').style.display = 'none';
+}
+
+function onMarkEdit(e){
+  const course = getCourse(activeCourseId);
+  const idx = Number(e.target.dataset.idx);
+  const field = e.target.dataset.field;
+  const max = field === 'internal' ? 30 : 70;
+  let val = Number(e.target.value);
+
+  if (val < 0 || val > max || Number.isNaN(val)){
+    e.target.classList.add('invalid');
+  } else {
+    e.target.classList.remove('invalid');
+    course.students[idx][field] = val;
+  }
+
+  const total = course.students[idx].internal + course.students[idx].external;
+  const grade = gradeFor(total);
+  document.getElementById(`total-${idx}`).textContent = total;
+  const gradeEl = document.getElementById(`grade-${idx}`);
+  gradeEl.textContent = grade;
+  gradeEl.className = `grade-pill ${gradeClass(grade)}`;
+
+  dirty = true;
+  document.getElementById('unsavedHint').style.display = 'inline';
+
+  renderAnalytics(course);
+}
+
+/* ============================================================
+   RENDER: analytics
+   ============================================================ */
+function renderAnalytics(course){
+  const totals = course.students.map(s => s.internal + s.external);
+  const grades = totals.map(gradeFor);
+  const buckets = ["A+", "A", "B+", "B", "C", "F"];
+  const counts = buckets.map(g => grades.filter(x => x === g).length);
+  const maxCount = Math.max(...counts, 1);
+
+  const passCount = grades.filter(g => g !== "F").length;
+  const passRate = Math.round((passCount / grades.length) * 100);
+  const avg = (totals.reduce((a,b) => a+b, 0) / totals.length).toFixed(1);
+  const topScore = Math.max(...totals);
+
+  document.getElementById('analyticsDesc').textContent = `${course.code} — ${course.name}`;
+
+  document.getElementById('analyticsWrap').innerHTML = `
+    <div>
+      <div class="dist-bars">
+        ${buckets.map((g, i) => `
+          <div class="dist-col">
+            <div class="dist-bar ${g === 'F' ? 'fail-bar' : ''}" style="height:${(counts[i]/maxCount*100) || 2}%;">
+              <span class="dist-count">${counts[i]}</span>
             </div>
-</div>
-</nav>
-<!-- Main Content Canvas -->
-<main class="flex-1 md:ml-64 pt-16 h-full overflow-y-auto bg-surface p-md md:p-xl">
-<div class="max-w-[1200px] mx-auto flex flex-col gap-lg">
-<!-- Welcome Section -->
-<section class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-<div>
-<p class="font-label-md text-label-md text-on-surface-variant mb-1 uppercase tracking-wider">Faculty Dashboard</p>
-<h1 class="font-display-lg text-display-lg md:font-display-lg md:text-display-lg text-on-surface">Welcome back, Prof. Sharma!</h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant mt-2 flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]">calendar_month</span>
-                        October 24, 2023 • Fall Semester
-                    </p>
-</div>
-<div class="flex gap-3">
-<button class="bg-primary text-on-primary hover:bg-primary/90 px-6 py-3 rounded-lg font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:outline-none">
-<span class="material-symbols-outlined text-[18px]">add</span>
-                        Enter New Grades
-                    </button>
-</div>
-</section>
-<!-- KPIs -->
-<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-<!-- Card 1 -->
-<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant flex flex-col relative overflow-hidden group">
-<div class="absolute top-0 right-0 w-24 h-24 bg-primary-fixed/30 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
-<div class="flex items-center gap-3 mb-4">
-<div class="w-10 h-10 rounded-full bg-primary-container text-primary flex items-center justify-center">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">groups</span>
-</div>
-<h3 class="font-label-md text-label-md text-on-surface-variant">Total Students Managed</h3>
-</div>
-<div class="flex items-baseline gap-2">
-<span class="font-display-lg text-display-lg text-on-surface">142</span>
-<span class="font-body-sm text-body-sm text-secondary">+12 this term</span>
-</div>
-</div>
-<!-- Card 2 -->
-<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant flex flex-col relative overflow-hidden group">
-<div class="absolute top-0 right-0 w-24 h-24 bg-secondary-container/50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
-<div class="flex items-center gap-3 mb-4">
-<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">show_chart</span>
-</div>
-<h3 class="font-label-md text-label-md text-on-surface-variant">Class Average (Semester)</h3>
-</div>
-<div class="flex items-baseline gap-2">
-<span class="font-display-lg text-display-lg text-on-surface">78.4%</span>
-<span class="font-body-sm text-body-sm text-error flex items-center"><span class="material-symbols-outlined text-[14px]">arrow_downward</span> 2.1%</span>
-</div>
-</div>
-<!-- Card 3 -->
-<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant flex flex-col relative overflow-hidden group">
-<div class="absolute top-0 right-0 w-24 h-24 bg-error-container/50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
-<div class="flex items-center gap-3 mb-4">
-<div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">pending_actions</span>
-</div>
-<h3 class="font-label-md text-label-md text-on-surface-variant">Pending Result Entries</h3>
-</div>
-<div class="flex items-baseline gap-2">
-<span class="font-display-lg text-display-lg text-on-surface">34</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Midterms left</span>
-</div>
-</div>
-</section>
-<!-- Dashboard Grid Area -->
-<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-<!-- Table Section (Takes up 2 columns on lg) -->
-<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant flex flex-col overflow-hidden">
-<div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright">
-<h2 class="font-title-md text-title-md text-on-surface">Recent Student Results</h2>
-<button class="text-primary font-label-md text-label-md hover:underline flex items-center gap-1">
-                            View All <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</button>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="bg-surface-container-low text-on-surface-variant border-b border-outline-variant">
-<th class="p-4">Student</th>
-<th class="p-4">Roll Number</th>
-<th class="p-4">Class</th>
-<th class="p-4">Action</th>
-<th class="p-4">Status</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-outline-variant text-body-sm">
+            <div class="dist-label">${g}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="kpi-list">
+      <div class="kpi-row"><span class="kpi-label">Pass rate</span><span class="kpi-value">${passRate}%</span></div>
+      <div class="kpi-row"><span class="kpi-label">Class average</span><span class="kpi-value">${avg}</span></div>
+      <div class="kpi-row"><span class="kpi-label">Top score</span><span class="kpi-value">${topScore}</span></div>
+      <div class="kpi-row"><span class="kpi-label">Students</span><span class="kpi-value">${course.students.length}</span></div>
+    </div>
+  `;
+}
 
-    {% for student in students %}
+/* ============================================================
+   CONTROLLER
+   ============================================================ */
+function setActiveCourse(id){
+  activeCourseId = id;
+  const course = getCourse(id);
+  renderCourseList(facultyData, id);
+  renderGrid(course);
+  renderAnalytics(course);
+}
 
-    <tr class="hover:bg-surface-container-lowest transition-colors">
+function init(){
+  renderHeader(facultyData);
+  renderStats(facultyData);
+  setActiveCourse(activeCourseId);
 
-        <!-- Student -->
-        <td class="p-4">
-            <a
-                href="{{ url_for('student_result', student_id=student.student_id) }}"
-                class="flex items-center gap-3 text-primary hover:underline"
-            >
+  document.getElementById('saveDraftBtn').addEventListener('click', () => {
+    // Replace with: fetch(`/api/courses/${activeCourseId}/marks`, { method: 'PUT', body: ... })
+    dirty = false;
+    document.getElementById('unsavedHint').style.display = 'none';
+    alert('Draft saved (demo only — connect this to your marks API).');
+  });
 
-                <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label-md text-label-md">
-                    {{ student.name[0] }}
-                </div>
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const course = getCourse(activeCourseId);
+    if (course.status !== 'draft') return;
+    if (!confirm(`Submit marks for ${course.code} for admin approval? You won't be able to edit after submission.`)) return;
+    // Replace with: fetch(`/api/courses/${activeCourseId}/submit`, { method: 'POST' })
+    course.status = 'submitted';
+    dirty = false;
+    renderStats(facultyData);
+    setActiveCourse(activeCourseId);
+    alert('Marks submitted for approval (demo only — connect this to your workflow API).');
+  });
+}
 
-                <span class="font-label-md text-label-md text-on-surface">
-                    {{ student.name }}
-                </span>
-
-            </a>
-        </td>
-
-        <!-- Roll Number -->
-        <td class="p-4 text-on-surface-variant">
-            {{ student.roll_no }}
-        </td>
-
-        <!-- Class -->
-        <td class="p-4 text-on-surface-variant">
-            {{ student.class }}
-        </td>
-
-        <!-- Action -->
-        <td class="p-4">
-            <a
-                href="{{ url_for('student_result', student_id=student.student_id) }}"
-                class="text-primary hover:underline"
-            >
-                View Result
-            </a>
-        </td>
-
-        <!-- Status -->
-        <td class="p-4">
-            <span class="inline-flex items-center px-2 py-1 rounded-full bg-[#e6f4ea] text-[#137333] font-label-sm text-label-sm">
-                Active
-            </span>
-        </td>
-
-    </tr>
-
-    {% endfor %}
-
-</tbody>
-</table>
-</div>
-</div>
-<!-- Right Column (Chart & Actions) -->
-<div class="flex flex-col gap-6">
-<!-- Grade Distribution Placeholder -->
-<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant flex flex-col h-64">
-<h2 class="font-title-md text-title-md text-on-surface mb-4">Grade Distribution</h2>
-<div class="flex-1 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden border border-outline-variant border-dashed">
-<div class="text-center text-on-surface-variant">
-<span class="material-symbols-outlined text-display-lg text-outline-variant mb-2 block">bar_chart</span>
-<p class="font-body-sm text-body-sm">Chart visualization available in active session</p>
-</div>
-</div>
-</div>
-<!-- Quick Actions -->
-<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant">
-<h2 class="font-title-md text-title-md text-on-surface mb-4">Quick Actions</h2>
-<div class="flex flex-col gap-3">
-<button class="w-full text-left px-4 py-3 border border-outline-variant rounded-lg hover:bg-surface-container hover:border-primary transition-all group flex items-center gap-3">
-<div class="w-8 h-8 rounded bg-primary-fixed/20 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
-<span class="material-symbols-outlined text-[18px]">post_add</span>
-</div>
-<span class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors">Generate Report Card</span>
-</button>
-<button class="w-full text-left px-4 py-3 border border-outline-variant rounded-lg hover:bg-surface-container hover:border-primary transition-all group flex items-center gap-3">
-<div class="w-8 h-8 rounded bg-secondary-fixed/20 text-secondary flex items-center justify-center group-hover:bg-secondary group-hover:text-on-secondary transition-colors">
-<span class="material-symbols-outlined text-[18px]">chat</span>
-</div>
-<span class="font-label-md text-label-md text-on-surface group-hover:text-secondary transition-colors">Message Student</span>
-</button>
-<button class="w-full text-left px-4 py-3 border border-outline-variant rounded-lg hover:bg-surface-container hover:border-primary transition-all group flex items-center gap-3">
-<div class="w-8 h-8 rounded bg-surface-variant text-on-surface-variant flex items-center justify-center group-hover:bg-on-surface-variant group-hover:text-surface-variant transition-colors">
-<span class="material-symbols-outlined text-[18px]">download</span>
-</div>
-<span class="font-label-md text-label-md text-on-surface group-hover:text-on-surface-variant transition-colors">Download Master Roster</span>
-</button>
-</div>
-</div>
-</div>
-</section>
-</div>
-</main>
-</body></html>
+init();
+</script>
+</body>
+</html>
