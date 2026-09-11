@@ -400,40 +400,56 @@
         <h2>Faculty sign in</h2>
         <p>Use your official college email address.</p>
       </div>
-      <form id="facultyForm" novalidate>
-        <div class="field">
-          <label for="facEmail">College email</label>
-          <input type="email" id="facEmail" name="email" autocomplete="username" placeholder="name@college.edu" required>
-          <div class="error-msg" id="facEmailError"></div>
-        </div>
-        <div class="field">
-          <label for="facPassword">Password</label>
-          <input type="password" id="facPassword" name="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <div class="error-msg" id="facPasswordError"></div>
-        </div>
-        <div class="field">
-          <label for="facDept">Department</label>
-          <select id="facDept" name="department" required>
+      <form id="facultyForm" action="{{ url_for('login') }}" method="POST">
+
+    <div class="field">
+        <label for="facEmail">Teacher ID</label>
+        <input type="text"
+               id="facEmail"
+               name="teacher_id"
+               autocomplete="username"
+               placeholder="FAC-1001"
+               required>
+        <div class="error-msg" id="facEmailError"></div>
+    </div>
+
+    <div class="field">
+        <label for="facPassword">Password</label>
+        <input type="password"
+               id="facPassword"
+               name="password"
+               autocomplete="current-password"
+               placeholder="Enter your password"
+               required>
+        <div class="error-msg" id="facPasswordError"></div>
+    </div>
+
+    <div class="field">
+        <label for="facDept">Department</label>
+        <select id="facDept" name="department" required>
             <option value="" disabled selected>Select department</option>
-            <option value="cse">Computer Science &amp; Engineering</option>
-            <option value="ece">Electronics &amp; Communication</option>
+            <option value="cse">Computer Science & Engineering</option>
+            <option value="ece">Electronics & Communication</option>
             <option value="mech">Mechanical Engineering</option>
             <option value="civil">Civil Engineering</option>
-            <option value="math">Mathematics &amp; Sciences</option>
-          </select>
-          <div class="error-msg" id="facDeptError"></div>
-        </div>
-        <div class="row-between">
-          <label class="remember">
+            <option value="math">Mathematics & Sciences</option>
+        </select>
+        <div class="error-msg" id="facDeptError"></div>
+    </div>
+
+    <div class="row-between">
+        <label class="remember">
             <input type="checkbox" name="remember"> Keep me signed in
-          </label>
-          <button type="button" class="link-btn">Forgot password?</button>
-        </div>
-        <button type="submit" class="submit" id="facultySubmit">
-          <span class="spinner"></span>
-          <span class="btn-label">Sign in as faculty</span>
-        </button>
-      </form>
+        </label>
+        <button type="button" class="link-btn">Forgot password?</button>
+    </div>
+
+    <button type="submit" class="submit" id="facultySubmit">
+        <span class="spinner"></span>
+        <span class="btn-label">Sign in as faculty</span>
+    </button>
+
+</form>
     </div>
  
     <p class="foot-note" id="footNote">
@@ -539,51 +555,76 @@
  
   function validateFaculty(){
     let ok = true;
-    const email = document.getElementById('facEmail');
+
+    const teacherId = document.getElementById('facEmail');
     const pass = document.getElementById('facPassword');
     const dept = document.getElementById('facDept');
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- 
-    if (!email.value.trim() || !emailPattern.test(email.value.trim())){
-      showError(email, document.getElementById('facEmailError'), 'Enter a valid college email.');
-      ok = false;
+
+    if (!teacherId.value.trim()){
+        showError(
+            teacherId,
+            document.getElementById('facEmailError'),
+            'Enter your Teacher ID.'
+        );
+        ok = false;
     } else {
-      showError(email, document.getElementById('facEmailError'), '');
+        showError(
+            teacherId,
+            document.getElementById('facEmailError'),
+            ''
+        );
     }
- 
+
     if (!pass.value){
-      showError(pass, document.getElementById('facPasswordError'), 'Enter your password.');
-      ok = false;
+        showError(
+            pass,
+            document.getElementById('facPasswordError'),
+            'Enter your password.'
+        );
+        ok = false;
     } else {
-      showError(pass, document.getElementById('facPasswordError'), '');
+        showError(
+            pass,
+            document.getElementById('facPasswordError'),
+            ''
+        );
     }
- 
+
     if (!dept.value){
-      showError(dept, document.getElementById('facDeptError'), 'Select your department.');
-      ok = false;
+        showError(
+            dept,
+            document.getElementById('facDeptError'),
+            'Select your department.'
+        );
+        ok = false;
     } else {
-      showError(dept, document.getElementById('facDeptError'), '');
+        showError(
+            dept,
+            document.getElementById('facDeptError'),
+            ''
+        );
     }
+
     return ok;
-  }
+}
  
   function handleSubmit(formId, submitBtnId, validateFn, role){
     const form = document.getElementById(formId);
     const btn = document.getElementById(submitBtnId);
+
     form.addEventListener('submit', function(e){
-      e.preventDefault();
-      if (!validateFn()) return;
- 
-      btn.classList.add('loading');
-      btn.disabled = true;
-      // Simulated auth call — replace with a real API request.
-      setTimeout(function(){
-        btn.classList.remove('loading');
-        btn.disabled = false;
-        alert('Signed in as ' + role + ' (demo only — connect this to your auth API).');
-      }, 900);
+
+        if (!validateFn()) {
+            e.preventDefault();
+            return;
+        }
+
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        // Allow the form to submit normally to Flask
     });
-  }
+}
  
   handleSubmit('studentForm', 'studentSubmit', validateStudent, 'student');
   handleSubmit('facultyForm', 'facultySubmit', validateFaculty, 'faculty');

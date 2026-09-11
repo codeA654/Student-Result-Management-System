@@ -80,10 +80,7 @@ def dashboard():
 
     cursor.close()
 
-    return render_template(
-        "faculty_dashboard.html",
-        students=students
-    )
+    return render_template("faculty_dashboard.html")
 
 
 # ==============================
