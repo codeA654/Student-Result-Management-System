@@ -82,6 +82,21 @@ def dashboard():
 
     return render_template("faculty_dashboard.html")
 
+# ==============================
+# STUDENT LOGIN
+# ==============================
+
+@app.route("/student_login", methods=["POST"])
+def student_login():
+
+    roll_no = request.form.get("rollNumber")
+    password = request.form.get("password")
+
+    # Temporary student credentials
+    if roll_no == "22CSE0147" and password == "student123":
+        return render_template("student_result.html")
+
+    return "Invalid Roll Number or Password", 401
 
 # ==============================
 # STUDENT RESULT

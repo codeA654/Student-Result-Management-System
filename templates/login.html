@@ -370,7 +370,9 @@
         <h2>Student sign in</h2>
         <p>Use the roll number issued by your department.</p>
       </div>
-      <form id="studentForm" novalidate>
+      <form id="studentForm"
+      action="{{ url_for('student_login') }}"
+      method="POST">
         <div class="field">
           <label for="stuRoll">Roll number <span class="hint">e.g. 22CSE0147</span></label>
           <input type="text" id="stuRoll" name="rollNumber" autocomplete="username" placeholder="22CSE0147" required>
@@ -609,6 +611,7 @@
 }
  
   function handleSubmit(formId, submitBtnId, validateFn, role){
+
     const form = document.getElementById(formId);
     const btn = document.getElementById(submitBtnId);
 
@@ -622,7 +625,8 @@
         btn.classList.add('loading');
         btn.disabled = true;
 
-        // Allow the form to submit normally to Flask
+        // Do NOT prevent the form submission.
+        // Flask will receive the POST request.
     });
 }
  
