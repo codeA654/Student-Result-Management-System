@@ -54,6 +54,9 @@ def login():
 
     return "Invalid Teacher ID or Password", 401
 
+@app.route("/student_profile")
+def student_profile():
+    return render_template("student_profile.html")
 
 # ==============================
 # FACULTY DASHBOARD

@@ -632,6 +632,14 @@
  
   handleSubmit('studentForm', 'studentSubmit', validateStudent, 'student');
   handleSubmit('facultyForm', 'facultySubmit', validateFaculty, 'faculty');
+  window.addEventListener('pageshow', function () {
+
+    document.querySelectorAll('.submit').forEach(function(btn) {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+    });
+
+});
 })();
 </script>
 </body>
