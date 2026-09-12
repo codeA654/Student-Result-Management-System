@@ -294,9 +294,18 @@
     <div class="brand-name">Records Office</div>
   </div>
   <nav class="primary-nav" aria-label="Primary">
-    <a href="{{ url_for('student_login') }}">Results</a>
-    <a href="{{ url_for('student_profile') }}">Profile</a>
-  </nav>
+
+    <a href="{{ url_for('student_result_page') }}"
+       class="{% if request.endpoint == 'student_result_page' %}active{% endif %}">
+        Results
+    </a>
+
+    <a href="{{ url_for('student_profile') }}"
+       class="{% if request.endpoint == 'student_profile' %}active{% endif %}">
+        Profile
+    </a>
+
+</nav>
   <div class="who">
     <div class="who-id">
       <div class="name" id="whoName">—</div>

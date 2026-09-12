@@ -54,10 +54,6 @@ def login():
 
     return "Invalid Teacher ID or Password", 401
 
-@app.route("/student_profile")
-def student_profile():
-    return render_template("student_profile.html")
-
 # ==============================
 # FACULTY DASHBOARD
 # ==============================
@@ -100,6 +96,15 @@ def student_login():
         return render_template("student_result.html")
 
     return "Invalid Roll Number or Password", 401
+
+@app.route("/student_result")
+def student_result_page():
+    return render_template("student_result.html")
+
+
+@app.route("/student_profile")
+def student_profile():
+    return render_template("student_profile.html")
 
 # ==============================
 # STUDENT RESULT

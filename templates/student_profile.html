@@ -268,10 +268,19 @@
     <div class="brand-glyph">R</div>
     <div class="brand-name">Records Office</div>
   </div>
-  <nav class="primary-nav" aria-label="Primary">
-    <a href="#">Results</a>
-    <a href="#" class="active">Profile</a>
-  </nav>
+ <nav class="primary-nav" aria-label="Primary">
+
+    <a href="{{ url_for('student_result_page') }}"
+       class="{% if request.endpoint == 'student_result_page' %}active{% endif %}">
+        Results
+    </a>
+
+    <a href="{{ url_for('student_profile') }}"
+       class="{% if request.endpoint == 'student_profile' %}active{% endif %}">
+        Profile
+    </a>
+
+</nav>
   <div class="who">
     <div class="who-id">
       <div class="name" id="whoName">—</div>
@@ -353,7 +362,7 @@
    const profileData = await fetch('/api/students/me/profile').then(r => r.json());
    ============================================================ */
 const profileData = {
-  name: "Aniket Pandey",
+  name: "aryan singh",
   roll: "22CSE0147",
   program: "B.Tech Computer Science & Engineering",
   batch: "2024–28",
