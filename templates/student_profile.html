@@ -248,6 +248,45 @@
   .btn-ghost{background:transparent; color:var(--navy); border:1px solid var(--line-strong);}
   .btn-ghost:hover{background:var(--accent-soft);}
 
+  /* ---------- Update-request modal ---------- */
+  .modal-overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(20,29,51,0.45);
+    align-items:center; justify-content:center;
+    z-index:50;
+    padding:16px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--panel);
+    border-radius:var(--radius);
+    padding:22px;
+    width:100%;
+    max-width:380px;
+  }
+  .modal h3{font-family:'Fraunces',serif; font-size:16px; margin:0 0 4px;}
+  .modal p.hint{font-size:12.5px; color:var(--ink-soft); margin:0 0 16px;}
+  .modal label{font-size:12px; font-weight:500; display:block; margin-bottom:5px;}
+  .modal select, .modal input, .modal textarea{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:8px 10px;
+    border:1px solid var(--line-strong);
+    border-radius:8px;
+    margin-bottom:14px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .modal textarea{resize:vertical; min-height:60px;}
+  .modal-actions{display:flex; gap:10px; justify-content:flex-end;}
+  .btn-solid{background:var(--navy); color:#fff;}
+  .btn-solid:hover{filter:brightness(1.1);}
+  .form-status{font-size:12.5px; margin-top:10px; display:none;}
+  .form-status.success{color:var(--good); display:block;}
+  .form-status.error{color:var(--warn); display:block;}
+
   @media (max-width:820px){
     nav.primary-nav{display:none;}
     .topbar{padding:12px 18px;}
@@ -283,10 +322,10 @@
 </nav>
   <div class="who">
     <div class="who-id">
-      <div class="name" id="whoName">—</div>
-      <div class="roll" id="whoRoll">—</div>
+      <div class="name">{{ student.name }}</div>
+      <div class="roll">{{ student.roll_number }}</div>
     </div>
-    <div class="avatar" id="whoAvatar">–</div>
+    <div class="avatar">{{ student.initials }}</div>
   </div>
 </header>
 
@@ -301,15 +340,15 @@
 
   <!-- Identity card -->
   <div class="id-card">
-    <div class="id-avatar" id="idAvatar">–</div>
+    <div class="id-avatar">{{ student.initials }}</div>
     <div class="id-info">
-      <div class="name" id="idName">—</div>
-      <div class="roll" id="idRoll">—</div>
-      <div class="program" id="idProgram">—</div>
+      <div class="name">{{ student.name }}</div>
+      <div class="roll">{{ student.roll_number }}</div>
+      <div class="program">{{ student.program }} · Batch {{ student.batch }}</div>
     </div>
     <div class="id-status">
-      <span class="chip">Active</span>
-      <div class="since" id="idSince">—</div>
+      <span class="chip">{{ student.status }}</span>
+      <div class="since">Enrolled since {{ student.enrolled_since }}</div>
     </div>
   </div>
 
@@ -322,7 +361,14 @@
           <div class="desc">Managed by the Records Office</div>
         </div>
       </div>
-      <div class="field-list" id="academicFields"></div>
+      <div class="field-list">
+        {% for f in academic_fields %}
+        <div class="field-row">
+          <span class="field-label">{{ f.label.upper() }}</span>
+          <span class="field-value {{ 'muted' if f.muted else '' }}">{{ f.value }}</span>
+        </div>
+        {% endfor %}
+      </div>
     </div>
 
     <!-- Personal details -->
@@ -333,7 +379,14 @@
           <div class="desc">Contact information on file</div>
         </div>
       </div>
-      <div class="field-list" id="personalFields"></div>
+      <div class="field-list">
+        {% for f in personal_fields %}
+        <div class="field-row">
+          <span class="field-label">{{ f.label.upper() }}</span>
+          <span class="field-value {{ 'muted' if f.muted else '' }}">{{ f.value }}</span>
+        </div>
+        {% endfor %}
+      </div>
       <div class="note-box">
         <span class="icon">i</span>
         <span>These fields are read-only. To update your contact details or personal information, submit a request through the admin office.</span>
@@ -350,92 +403,99 @@
       </div>
       <button class="btn btn-ghost" id="requestUpdateBtn">Request an update</button>
     </div>
-    <div class="field-list" id="guardianFields"></div>
+    <div class="field-list">
+      {% for f in guardian_fields %}
+      <div class="field-row">
+        <span class="field-label">{{ f.label.upper() }}</span>
+        <span class="field-value {{ 'muted' if f.muted else '' }}">{{ f.value }}</span>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 
 </div>
 
+<!-- Request-update modal: posts a real row into guardian_update_requests via MySQL -->
+<div class="modal-overlay" id="updateModalOverlay">
+  <div class="modal">
+    <h3>Request an update</h3>
+    <p class="hint">This submits a request for the admin office to review — it won't change your record directly.</p>
+    <form id="updateRequestForm">
+      <label for="fieldName">Field to update</label>
+      <select id="fieldName" name="field_name" required="">
+        <option value="guardian_name">Guardian name</option>
+        <option value="relation">Relation</option>
+        <option value="contact_number">Contact number</option>
+        <option value="email">Email</option>
+      </select>
+      <label for="requestedValue">New value</label>
+      <input id="requestedValue" name="requested_value" type="text" required="" placeholder="e.g. +91 98XXX XX000">
+      <label for="note">Note (optional)</label>
+      <textarea id="note" name="note" placeholder="Any context for the admin office"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelUpdateBtn">Cancel</button>
+        <button type="submit" class="btn btn-solid">Submit request</button>
+      </div>
+      <div class="form-status" id="formStatus"></div>
+    </form>
+  </div>
+</div>
+
 <script>
 /* ============================================================
-   DATA LAYER
-   Replace this object with a fetch() to your students API, e.g.:
-   const profileData = await fetch('/api/students/me/profile').then(r => r.json());
+   The static page's renderTopbar / renderIdCard / renderFieldList
+   functions are gone — that data now comes from Flask + MySQL and
+   is rendered server-side with Jinja2 above. The only client-side
+   logic left is the "Request an update" form, which POSTs to a
+   real backend endpoint instead of showing a demo alert().
    ============================================================ */
-const profileData = {
-  name: "Aniket Pandey",
-  roll: "22CSE0147",
-  program: "B.Tech Computer Science & Engineering",
-  batch: "2024–28",
-  enrolledSince: "August 2024",
-  academic: [
-    { label: "Roll number", value: "22CSE0147" },
-    { label: "Program", value: "B.Tech Computer Science & Engineering" },
-    { label: "Batch", value: "2024–28" },
-    { label: "Current semester", value: "Semester 3" },
-    { label: "Section", value: "Section A" },
-    { label: "Admission type", value: "Regular", muted: true }
-  ],
-  personal: [
-    { label: "Date of birth", value: "14 Mar 2006" },
-    { label: "Gender", value: "Male" },
-    { label: "Email", value: "aniket.pandey@college.edu" },
-    { label: "Phone", value: "+91 98XXX XX147" },
-    { label: "Address", value: "Kanpur, Uttar Pradesh" },
-    { label: "Blood group", value: "—", muted: true }
-  ],
-  guardian: [
-    { label: "Guardian name", value: "Rakesh Pandey" },
-    { label: "Relation", value: "Father" },
-    { label: "Contact number", value: "+91 98XXX XX221" },
-    { label: "Email", value: "rakesh.pandey@example.com", muted: true }
-  ]
-};
+const STUDENT_ID = {{ student.id }};
 
-/* ============================================================
-   RENDER
-   ============================================================ */
-function renderTopbar(data){
-  document.getElementById('whoName').textContent = data.name;
-  document.getElementById('whoRoll').textContent = data.roll;
-  document.getElementById('whoAvatar').textContent = initials(data.name);
-}
+const overlay = document.getElementById('updateModalOverlay');
+const form = document.getElementById('updateRequestForm');
+const statusEl = document.getElementById('formStatus');
 
-function renderIdCard(data){
-  document.getElementById('idAvatar').textContent = initials(data.name);
-  document.getElementById('idName').textContent = data.name;
-  document.getElementById('idRoll').textContent = data.roll;
-  document.getElementById('idProgram').textContent = `${data.program} · Batch ${data.batch}`;
-  document.getElementById('idSince').textContent = `Enrolled since ${data.enrolledSince}`;
-}
+document.getElementById('requestUpdateBtn').addEventListener('click', () => {
+  statusEl.className = 'form-status';
+  statusEl.textContent = '';
+  form.reset();
+  overlay.classList.add('open');
+});
 
-function initials(name){
-  return name.split(' ').map(n => n[0]).slice(0,2).join('');
-}
+document.getElementById('cancelUpdateBtn').addEventListener('click', () => {
+  overlay.classList.remove('open');
+});
 
-function renderFieldList(containerId, fields){
-  document.getElementById(containerId).innerHTML = fields.map(f => `
-    <div class="field-row">
-      <span class="field-label">${f.label.toUpperCase()}</span>
-      <span class="field-value ${f.muted ? 'muted' : ''}">${f.value}</span>
-    </div>
-  `).join('');
-}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    student_id: STUDENT_ID,
+    field_name: document.getElementById('fieldName').value,
+    requested_value: document.getElementById('requestedValue').value,
+    note: document.getElementById('note').value
+  };
 
-function init(){
-  renderTopbar(profileData);
-  renderIdCard(profileData);
-  renderFieldList('academicFields', profileData.academic);
-  renderFieldList('personalFields', profileData.personal);
-  renderFieldList('guardianFields', profileData.guardian);
+  try {
+    const res = await fetch('/api/guardian-update-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
 
-  document.getElementById('requestUpdateBtn').addEventListener('click', () => {
-    // Replace with navigation to a real "request update" / grievance-style form,
-    // or a POST to an admin-review endpoint.
-    alert('This would open a request form to update guardian/contact details (demo only).');
-  });
-}
-
-init();
+    if (res.ok) {
+      statusEl.className = 'form-status success';
+      statusEl.textContent = 'Request submitted. The admin office will review it shortly.';
+      setTimeout(() => overlay.classList.remove('open'), 1400);
+    } else {
+      statusEl.className = 'form-status error';
+      statusEl.textContent = data.error || 'Something went wrong. Please try again.';
+    }
+  } catch (err) {
+    statusEl.className = 'form-status error';
+    statusEl.textContent = 'Network error. Please try again.';
+  }
+});
 </script>
 </body>
 </html>

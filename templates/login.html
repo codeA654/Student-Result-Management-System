@@ -47,7 +47,7 @@
     overflow:hidden;
     transition:box-shadow .3s ease;
   }
- 
+
   /* ---------- Brand panel ---------- */
   .brand{
     position:relative;
@@ -129,7 +129,7 @@
     color:#8B8778;
     letter-spacing:0.04em;
   }
- 
+
   /* ---------- Form panel ---------- */
   .formside{
     padding:48px 44px;
@@ -188,7 +188,7 @@
     background:var(--accent-soft);
     color:var(--accent);
   }
- 
+
   .form-head{margin-bottom:22px;}
   .form-head h2{
     font-family:'Fraunces',serif;
@@ -201,7 +201,7 @@
     color:var(--ink-soft);
     margin:0;
   }
- 
+
   form{display:flex; flex-direction:column; gap:16px;}
   .field{display:flex; flex-direction:column; gap:6px;}
   .field label{
@@ -243,7 +243,7 @@
     min-height:14px;
     margin-top:-2px;
   }
- 
+
   .row-between{
     display:flex;
     align-items:center;
@@ -268,7 +268,7 @@
     text-decoration:none;
   }
   .link-btn:hover{text-decoration:underline;}
- 
+
   .submit{
     margin-top:6px;
     background:var(--accent);
@@ -299,7 +299,7 @@
   .submit.loading .spinner{display:inline-block;}
   .submit.loading .btn-label{opacity:0.85;}
   @keyframes spin{to{transform:rotate(360deg);}}
- 
+
   .foot-note{
     margin-top:22px;
     font-size:12.5px;
@@ -312,20 +312,20 @@
     font-weight:500;
     cursor:pointer;
   }
- 
+
   .sr-only{
     position:absolute; width:1px; height:1px;
     padding:0; margin:-1px; overflow:hidden;
     clip:rect(0,0,0,0); white-space:nowrap; border:0;
   }
- 
+
   @media (max-width:760px){
     .shell{grid-template-columns:1fr; min-height:unset;}
     .brand{padding:36px 30px; min-height:200px;}
     h1.headline{font-size:26px; margin-top:24px;}
     .formside{padding:36px 28px;}
   }
- 
+
   @media (prefers-reduced-motion:reduce){
     .tab-slider, .brand, .submit{transition:none;}
     .spinner{animation:none;}
@@ -333,7 +333,7 @@
 </style>
 </head>
 <body>
- 
+
 <div class="shell">
   <!-- Brand / context panel -->
   <div class="brand" data-role="student" id="brandPanel">
@@ -351,7 +351,7 @@
       <div class="term">Academic Year 2026&ndash;27</div>
     </div>
   </div>
- 
+
   <!-- Form panel -->
   <div class="formside">
     <div class="tabs" id="tabs" data-active="student" role="tablist" aria-label="Choose account type">
@@ -363,7 +363,7 @@
         Faculty <span class="tag">FAC</span>
       </button>
     </div>
- 
+
     <!-- Student form -->
     <div id="panel-student" role="tabpanel" aria-labelledby="tabStudent">
       <div class="form-head">
@@ -395,7 +395,7 @@
         </button>
       </form>
     </div>
- 
+
     <!-- Faculty form -->
     <div id="panel-faculty" role="tabpanel" aria-labelledby="tabFaculty" hidden>
       <div class="form-head">
@@ -453,15 +453,18 @@
 
 </form>
     </div>
- 
+
     <p class="foot-note" id="footNote">
       Not a student? <button type="button" id="switchLink">Sign in as faculty instead</button>
     </p>
   </div>
 </div>
- 
+
 <script>
 (function(){
+  // Point this at wherever your backend is running.
+  const API_BASE_URL = 'http://localhost:4000';
+
   const tabs = document.getElementById('tabs');
   const tabStudent = document.getElementById('tabStudent');
   const tabFaculty = document.getElementById('tabFaculty');
@@ -473,7 +476,7 @@
   const roleLine = document.getElementById('roleLine');
   const switchLink = document.getElementById('switchLink');
   const footNote = document.getElementById('footNote');
- 
+
   const copy = {
     student: {
       headline: 'Your results,<br>on the record.',
@@ -488,17 +491,17 @@
       foot: 'Not faculty? <button type="button" id="switchLink">Sign in as student instead</button>'
     }
   };
- 
+
   function setRole(role){
     tabs.setAttribute('data-active', role);
     brandPanel.setAttribute('data-role', role);
- 
+
     const isStudent = role === 'student';
     tabStudent.setAttribute('aria-selected', String(isStudent));
     tabFaculty.setAttribute('aria-selected', String(!isStudent));
     panelStudent.hidden = !isStudent;
     panelFaculty.hidden = isStudent;
- 
+
     const c = copy[role];
     brandHeadline.innerHTML = c.headline;
     brandSub.textContent = c.sub;
@@ -507,18 +510,18 @@
     document.getElementById('switchLink').addEventListener('click', function(){
       setRole(isStudent ? 'faculty' : 'student');
     });
- 
+
     // move focus to the first field of the newly shown form for keyboard users
     const target = isStudent ? document.getElementById('stuRoll') : document.getElementById('facEmail');
     if (document.activeElement && document.activeElement.closest('.tabs')) {
       target.focus({preventScroll:true});
     }
   }
- 
+
   tabStudent.addEventListener('click', () => setRole('student'));
   tabFaculty.addEventListener('click', () => setRole('faculty'));
   switchLink.addEventListener('click', () => setRole('faculty'));
- 
+
   // Arrow-key tab navigation (roving tabindex pattern for a11y)
   tabs.addEventListener('keydown', function(e){
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
@@ -527,25 +530,25 @@
       (active === 'student' ? tabFaculty : tabStudent).focus();
     }
   });
- 
+
   // ---- Validation helpers ----
   function showError(inputEl, errorEl, message){
     inputEl.classList.toggle('invalid', !!message);
     errorEl.textContent = message || '';
   }
- 
+
   function validateStudent(){
     let ok = true;
     const roll = document.getElementById('stuRoll');
     const pass = document.getElementById('stuPassword');
- 
+
     if (!roll.value.trim()){
       showError(roll, document.getElementById('stuRollError'), 'Enter your roll number.');
       ok = false;
     } else {
       showError(roll, document.getElementById('stuRollError'), '');
     }
- 
+
     if (!pass.value){
       showError(pass, document.getElementById('stuPasswordError'), 'Enter your password.');
       ok = false;
@@ -554,21 +557,18 @@
     }
     return ok;
   }
- 
+
   function validateFaculty(){
     let ok = true;
 
     const teacherId = document.getElementById('facEmail');
     const pass = document.getElementById('facPassword');
     const dept = document.getElementById('facDept');
-
-    if (!teacherId.value.trim()){
-        showError(
-            teacherId,
-            document.getElementById('facEmailError'),
-            'Enter your Teacher ID.'
-        );
-        ok = false;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ 
+    if (!email.value.trim() || !emailPattern.test(email.value.trim())){
+      showError(email, document.getElementById('facEmailError'), 'Enter a valid college email.');
+      ok = false;
     } else {
         showError(
             teacherId,
@@ -608,40 +608,29 @@
     }
 
     return ok;
-}
+  }
  
   function handleSubmit(formId, submitBtnId, validateFn, role){
-
     const form = document.getElementById(formId);
     const btn = document.getElementById(submitBtnId);
-
     form.addEventListener('submit', function(e){
-
-        if (!validateFn()) {
-            e.preventDefault();
-            return;
-        }
-
-        btn.classList.add('loading');
-        btn.disabled = true;
-
-        // Do NOT prevent the form submission.
-        // Flask will receive the POST request.
+      e.preventDefault();
+      if (!validateFn()) return;
+ 
+      btn.classList.add('loading');
+      btn.disabled = true;
+      // Simulated auth call — replace with a real API request.
+      setTimeout(function(){
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        alert('Signed in as ' + role + ' (demo only — connect this to your auth API).');
+      }, 900);
     });
-}
+  }
  
   handleSubmit('studentForm', 'studentSubmit', validateStudent, 'student');
   handleSubmit('facultyForm', 'facultySubmit', validateFaculty, 'faculty');
-  window.addEventListener('pageshow', function () {
-
-    document.querySelectorAll('.submit').forEach(function(btn) {
-        btn.classList.remove('loading');
-        btn.disabled = false;
-    });
-
-});
 })();
 </script>
 </body>
 </html>
- 

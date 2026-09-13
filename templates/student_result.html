@@ -1,579 +1,291 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Academic Records Portal — Student Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MPEC Student Result</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-background": "#191c1d",
+                      "on-error": "#ffffff",
+                      "tertiary-container": "#402c00",
+                      "outline": "#767683",
+                      "on-secondary-fixed-variant": "#354a53",
+                      "secondary-container": "#cfe6f2",
+                      "secondary": "#4c616c",
+                      "surface-container-highest": "#e1e3e4",
+                      "surface-container": "#edeeef",
+                      "primary": "#000666",
+                      "on-secondary": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#f8f9fa",
+                      "on-primary-fixed": "#000767",
+                      "on-secondary-container": "#526772",
+                      "on-tertiary-fixed-variant": "#5d4201",
+                      "primary-fixed": "#e0e0ff",
+                      "surface-tint": "#4c56af",
+                      "surface-variant": "#e1e3e4",
+                      "on-tertiary-fixed": "#261900",
+                      "error-container": "#ffdad6",
+                      "primary-container": "#1a237e",
+                      "on-tertiary": "#ffffff",
+                      "secondary-fixed": "#cfe6f2",
+                      "on-surface": "#191c1d",
+                      "surface-bright": "#f8f9fa",
+                      "on-surface-variant": "#454652",
+                      "inverse-surface": "#2e3132",
+                      "on-tertiary-container": "#b6924c",
+                      "outline-variant": "#c6c5d4",
+                      "inverse-primary": "#bdc2ff",
+                      "on-primary-container": "#8690ee",
+                      "error": "#ba1a1a",
+                      "inverse-on-surface": "#f0f1f2",
+                      "tertiary-fixed-dim": "#e9c176",
+                      "on-primary-fixed-variant": "#343d96",
+                      "on-error-container": "#93000a",
+                      "background": "#f8f9fa",
+                      "surface-dim": "#d9dadb",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed-dim": "#b4cad6",
+                      "primary-fixed-dim": "#bdc2ff",
+                      "surface-container-low": "#f3f4f5",
+                      "surface-container-high": "#e7e8e9",
+                      "tertiary-fixed": "#ffdea5",
+                      "on-secondary-fixed": "#071e27",
+                      "tertiary": "#251800"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "login-card-width": "400px",
+                      "xl": "64px",
+                      "container-max": "1200px",
+                      "xs": "4px",
+                      "lg": "40px",
+                      "md": "24px",
+                      "sm": "12px",
+                      "base": "8px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "label-md": ["Inter"],
+                      "title-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-lg-mobile": ["Inter"]
+              },
+              "fontSize": {
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
 <style>
-  :root{
-    --ink:#1B1D22;
-    --ink-soft:#5A5D66;
-    --paper:#F1EFE9;
-    --panel:#FFFFFF;
-    --navy:#1E2A47;
-    --navy-deep:#141D33;
-    --gold:#B08A4E;
-    --gold-soft:#E9DCC3;
-    --line:#E3E0D8;
-    --line-strong:#C6C1B3;
-    --good:#4C7A4A;
-    --good-bg:#E7EEE3;
-    --warn:#A83B32;
-    --warn-bg:#F3E3E1;
-    --accent:var(--navy);
-    --accent-soft:#E4E9F1;
-    --radius:10px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    min-height:100vh;
-    background:var(--paper);
-    font-family:'Inter',sans-serif;
-    color:var(--ink);
-  }
-  a{color:inherit;}
- 
-  /* ---------- Top bar ---------- */
-  .topbar{
-    background:var(--navy-deep);
-    color:#F1EFE9;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:14px 28px;
-    position:sticky;
-    top:0;
-    z-index:20;
-  }
-  .brand{display:flex; align-items:center; gap:10px;}
-  .brand-glyph{
-    width:30px;height:30px;border-radius:50%;
-    border:1.5px solid var(--gold-soft);
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Fraunces',serif;
-    font-size:14px;
-    color:var(--gold-soft);
-    flex-shrink:0;
-  }
-  .brand-name{
-    font-family:'JetBrains Mono',monospace;
-    font-size:11.5px;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    color:#C7C2B4;
-  }
-  nav.primary-nav{display:flex; gap:6px;}
-  nav.primary-nav a{
-    text-decoration:none;
-    font-size:13.5px;
-    font-weight:500;
-    color:#C7C2B4;
-    padding:8px 14px;
-    border-radius:999px;
-    transition:background .18s ease, color .18s ease;
-  }
-  nav.primary-nav a.active{background:rgba(241,239,233,0.1); color:#fff;}
-  nav.primary-nav a:hover{color:#fff;}
-  .who{display:flex; align-items:center; gap:12px;}
-  .who-id{text-align:right; line-height:1.3;}
-  .who-id .name{font-size:13.5px; font-weight:500; color:#fff;}
-  .who-id .roll{font-size:11px; font-family:'JetBrains Mono',monospace; color:#9C9788;}
-  .avatar{
-    width:34px;height:34px;border-radius:50%;
-    background:var(--gold-soft);
-    color:var(--navy-deep);
-    display:flex;align-items:center;justify-content:center;
-    font-weight:600;font-size:13px;
-    flex-shrink:0;
-  }
- 
-  .wrap{max-width:1080px; margin:0 auto; padding:32px 28px 60px;}
- 
-  .page-head{
-    display:flex;
-    align-items:flex-end;
-    justify-content:space-between;
-    margin-bottom:28px;
-    flex-wrap:wrap;
-    gap:14px;
-  }
-  .page-head h1{
-    font-family:'Fraunces',serif;
-    font-weight:500;
-    font-size:28px;
-    margin:0 0 6px;
-  }
-  .page-head p{margin:0; font-size:13.5px; color:var(--ink-soft);}
-  .banner{
-    background:var(--good-bg);
-    color:var(--good);
-    font-size:13px;
-    font-weight:500;
-    padding:8px 14px;
-    border-radius:999px;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-  }
-  .banner::before{content:""; width:6px;height:6px;border-radius:50%; background:var(--good);}
- 
-  /* ---------- Summary cards ---------- */
-  .stats{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
-    gap:16px;
-    margin-bottom:32px;
-  }
-  .stat-card{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:20px;
-  }
-  .stat-card .label{
-    font-size:11.5px;
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin-bottom:10px;
-  }
-  .stat-card .value{
-    font-family:'Fraunces',serif;
-    font-size:30px;
-    font-weight:500;
-    line-height:1;
-  }
-  .stat-card .sub{font-size:12px; color:var(--ink-soft); margin-top:8px;}
-  .stat-card.accent .value{color:var(--navy);}
- 
-  /* ---------- Panel shell ---------- */
-  .panel{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    margin-bottom:24px;
-    overflow:hidden;
-  }
-  .panel-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:18px 22px;
-    border-bottom:1px solid var(--line);
-    flex-wrap:wrap;
-    gap:12px;
-  }
-  .panel-head h2{font-family:'Fraunces',serif; font-size:18px; font-weight:500; margin:0;}
-  .panel-head .desc{font-size:12.5px; color:var(--ink-soft); margin-top:3px;}
- 
-  select.sem-select{
-    border:1px solid var(--line-strong);
-    border-radius:8px;
-    padding:9px 12px;
-    font-size:13.5px;
-    font-family:'Inter',sans-serif;
-    background:#FBFAF8;
-    color:var(--ink);
-    cursor:pointer;
-  }
- 
-  .btn{
-    border:none;
-    border-radius:8px;
-    padding:10px 16px;
-    font-size:13.5px;
-    font-weight:500;
-    font-family:'Inter',sans-serif;
-    cursor:pointer;
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    transition:filter .18s ease, transform .12s ease;
-  }
-  .btn:active{transform:scale(0.98);}
-  .btn-ghost{background:transparent; color:var(--navy); border:1px solid var(--line-strong);}
-  .btn-ghost:hover{background:var(--accent-soft);}
- 
-  /* ---------- Results table ---------- */
-  table.results{width:100%; border-collapse:collapse;}
-  table.results th{
-    text-align:left;
-    font-size:11px;
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    padding:12px 22px;
-    border-bottom:1px solid var(--line);
-    background:#FAF9F6;
-  }
-  table.results td{padding:14px 22px; font-size:13.5px; border-bottom:1px solid var(--line);}
-  table.results tr:last-child td{border-bottom:none;}
-  table.results td.code{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ink-soft);}
-  .grade-pill{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-width:34px;
-    padding:3px 9px;
-    border-radius:999px;
-    font-size:12.5px;
-    font-weight:600;
-    font-family:'JetBrains Mono',monospace;
-  }
-  .grade-pill.good{background:var(--good-bg); color:var(--good);}
-  .grade-pill.mid{background:var(--gold-soft); color:#7A5B26;}
-  .grade-pill.fail{background:var(--warn-bg); color:var(--warn);}
-  td.numeric{font-variant-numeric:tabular-nums; text-align:right;}
-  th.numeric{text-align:right;}
- 
-  /* ---------- SGPA trend ---------- */
-  .trend-wrap{padding:22px;}
-  .trend-bars{
-    display:flex;
-    align-items:flex-end;
-    gap:18px;
-    height:140px;
-    padding:0 4px;
-  }
-  .bar-col{
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:8px;
-    height:100%;
-    justify-content:flex-end;
-    cursor:pointer;
-  }
-  .bar{
-    width:100%;
-    max-width:44px;
-    background:var(--accent-soft);
-    border-radius:6px 6px 3px 3px;
-    position:relative;
-    transition:background .2s ease, height .3s ease;
-  }
-  .bar.current{background:var(--navy);}
-  .bar-value{
-    position:absolute;
-    top:-20px;
-    left:50%;
-    transform:translateX(-50%);
-    font-size:11.5px;
-    font-family:'JetBrains Mono',monospace;
-    color:var(--ink-soft);
-    white-space:nowrap;
-  }
-  .bar.current .bar-value{color:var(--navy); font-weight:600;}
-  .bar-label{font-size:11px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace;}
- 
-  .empty-state{padding:36px 22px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
- 
-  @media (max-width:820px){
-    nav.primary-nav{display:none;}
-    .topbar{padding:12px 18px;}
-    .wrap{padding:24px 16px 48px;}
-    table.results{font-size:12.5px;}
-    table.results th, table.results td{padding:10px 14px;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .btn, .bar{transition:none;}
-  }
-</style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
 </head>
-<body>
- 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-glyph">R</div>
-    <div class="brand-name">Records Office</div>
-  </div>
-  <nav class="primary-nav" aria-label="Primary">
-
-    <a href="{{ url_for('student_result_page') }}"
-       class="{% if request.endpoint == 'student_result_page' %}active{% endif %}">
-        Results
-    </a>
-
-    <a href="{{ url_for('student_profile') }}"
-       class="{% if request.endpoint == 'student_profile' %}active{% endif %}">
-        Profile
-    </a>
-
-</nav>
-  <div class="who">
-    <div class="who-id">
-      <div class="name" id="whoName">—</div>
-      <div class="roll" id="whoRoll">—</div>
-    </div>
-    <div class="avatar" id="whoAvatar">–</div>
-  </div>
-</header>
- 
-<div class="wrap">
- 
-  <div class="page-head">
-    <div>
-      <h1>Your results</h1>
-      <p id="programLine">&nbsp;</p>
-    </div>
-    <span class="banner" id="banner">&nbsp;</span>
-  </div>
- 
-  <!-- Summary stat cards (rendered dynamically) -->
-  <div class="stats" id="statsRow"></div>
- 
-  <!-- Semester result table -->
-  <div class="panel">
-    <div class="panel-head">
-      <div>
-        <h2>Semester result</h2>
-        <div class="desc">Subject-wise marks for the selected semester</div>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <select class="sem-select" id="semSelect" aria-label="Select semester"></select>
-        <button class="btn btn-ghost" id="downloadBtn">
-          <span>Download transcript</span>
-        </button>
-      </div>
-    </div>
-    <table class="results">
-      <thead>
-        <tr>
-          <th>Subject code</th>
-          <th>Subject name</th>
-          <th class="numeric">Credits</th>
-          <th class="numeric">Internal</th>
-          <th class="numeric">External</th>
-          <th class="numeric">Total</th>
-          <th>Grade</th>
-        </tr>
-      </thead>
-      <tbody id="resultsBody"></tbody>
-    </table>
-  </div>
- 
-  <!-- SGPA trend -->
-  <div class="panel">
-    <div class="panel-head">
-      <div>
-        <h2>SGPA trend</h2>
-        <div class="desc">Semester-wise performance &middot; click a bar to view that semester</div>
-      </div>
-    </div>
-    <div class="trend-wrap">
-      <div class="trend-bars" id="trendBars"></div>
-    </div>
-  </div>
- 
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-lg">
+<!-- TopNavBar (Rendered via JSON translation) -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface shadow-sm border-b border-outline-variant flex justify-between items-center w-full px-md h-16 fixed top-0 z-50">
+<div class="flex items-center gap-md">
+<span class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary-fixed-dim hidden md:block">MPEC Faculty Portal</span>
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary dark:text-primary-fixed-dim md:hidden">MPEC</span>
 </div>
- 
-<script>
-/* ============================================================
-   DATA LAYER
-   Replace this object with a fetch() to your results API, e.g.:
-   const studentData = await fetch('/api/students/me/results').then(r => r.json());
-   The rendering functions below expect this same shape.
-   ============================================================ */
-const studentData = {
-  name: "Aniket Pandey",
-  roll: "22CSE0147",
-  program: "B.Tech Computer Science & Engineering",
-  batch: "2024–28",
-  semesters: [
-    {
-      id: "sem1",
-      label: "Semester 1",
-      sgpa: 8.10,
-      published: true,
-      subjects: [
-        { code: "CS101", name: "Programming Fundamentals", credits: 4, internal: 26, external: 60, total: 86, grade: "A" },
-        { code: "MA101", name: "Engineering Mathematics I", credits: 4, internal: 22, external: 52, total: 74, grade: "B+" },
-        { code: "PH101", name: "Engineering Physics", credits: 3, internal: 24, external: 55, total: 79, grade: "A" },
-        { code: "HS101", name: "Communication Skills", credits: 2, internal: 27, external: 58, total: 85, grade: "A" }
-      ]
-    },
-    {
-      id: "sem2",
-      label: "Semester 2",
-      sgpa: 8.35,
-      published: true,
-      subjects: [
-        { code: "CS201", name: "Object Oriented Programming", credits: 4, internal: 27, external: 62, total: 89, grade: "A+" },
-        { code: "MA201", name: "Engineering Mathematics II", credits: 4, internal: 21, external: 50, total: 71, grade: "B+" },
-        { code: "CS202", name: "Digital Logic Design", credits: 3, internal: 25, external: 56, total: 81, grade: "A" },
-        { code: "HS201", name: "Environmental Science", credits: 2, internal: 28, external: 60, total: 88, grade: "A+" }
-      ]
-    },
-    {
-      id: "sem3",
-      label: "Semester 3",
-      sgpa: 8.71,
-      published: true,
-      subjects: [
-        { code: "CS301", name: "Data Structures & Algorithms", credits: 4, internal: 28, external: 64, total: 92, grade: "A+" },
-        { code: "CS302", name: "Database Management Systems", credits: 4, internal: 25, external: 58, total: 83, grade: "A" },
-        { code: "CS303", name: "Operating Systems", credits: 3, internal: 22, external: 51, total: 73, grade: "B+" },
-        { code: "MA301", name: "Discrete Mathematics", credits: 3, internal: 18, external: 28, total: 46, grade: "F" },
-        { code: "HS301", name: "Technical Communication", credits: 2, internal: 27, external: 60, total: 87, grade: "A" }
-      ]
-    }
-  ]
-};
- 
-/* ============================================================
-   RENDER HELPERS
-   ============================================================ */
-function gradeClass(grade){
-  if (grade === "F") return "fail";
-  if (["A+", "A"].includes(grade)) return "good";
-  return "mid";
-}
- 
-function computeCGPA(semesters){
-  let creditSum = 0, weightedSum = 0;
-  semesters.forEach(sem => {
-    const semCredits = sem.subjects.reduce((s, sub) => s + sub.credits, 0);
-    creditSum += semCredits;
-    weightedSum += sem.sgpa * semCredits;
-  });
-  return creditSum ? (weightedSum / creditSum).toFixed(2) : "—";
-}
- 
-function renderHeader(data){
-  document.getElementById('whoName').textContent = data.name;
-  document.getElementById('whoRoll').textContent = data.roll;
-  document.getElementById('whoAvatar').textContent = data.name.split(' ').map(n => n[0]).slice(0,2).join('');
-  document.getElementById('programLine').textContent = `${data.program} · Batch ${data.batch}`;
-}
- 
-function renderBanner(semester){
-  const banner = document.getElementById('banner');
-  banner.textContent = semester.published
-    ? `Results published for ${semester.label}`
-    : `${semester.label} results pending`;
-}
- 
-function renderStats(data, currentSemester){
-  const cgpa = computeCGPA(data.semesters);
-  const statsRow = document.getElementById('statsRow');
-  statsRow.innerHTML = `
-    <div class="stat-card accent">
-      <div class="label">CGPA</div>
-      <div class="value">${cgpa}</div>
-      <div class="sub">Across ${data.semesters.length} semester${data.semesters.length > 1 ? 's' : ''}</div>
+<!-- Navigation omitted per "Semantic Shell Mandate" rule (Linear/Transactional/Specific Result Page) -->
+<div class="flex items-center gap-sm">
+<span class="font-title-md text-title-md text-primary dark:text-primary-fixed-dim">Student Result Portal</span>
+<div class="flex items-center gap-sm ml-sm">
+<button class="p-xs text-on-surface-variant hover:bg-surface-container transition-colors rounded-full cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-xs text-on-surface-variant hover:bg-surface-container transition-colors rounded-full cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="h-8 w-8 rounded-full overflow-hidden bg-surface-variant border border-outline ml-xs">
+<img alt="Teacher Profile Picture" class="w-full h-full object-cover" data-alt="A small, professional headshot portrait of a teacher or academic professional, set against a neutral gray background. The lighting is bright and even, conveying a modern, approachable, and authoritative tone suitable for an official academic portal profile picture. The color palette focuses on crisp whites, soft grays, and professional navy tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmAZ5l9EgzvB5CTvL2GtE_YKEw1hyh_bVux-HhpBSx-oWD6cJE-0ErpP-7RSvqyULCONQLgZ1H8M3zHTHRI7v5pgjvAKlhm8Ho3bq98rp3uWysevAMweWjxI-ZKKbN_7yIFvkgi2IvqBA7hvc8Ch-4oHrYsKu_8CqSeUPBqPKcuMzVCqCkFH8Ly7rnkSywS8B__9yf8122ugxWW04KUbegH38tndYsiNfZkSejnCtKntbSMIIEjs0V"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area (Centered Canvas) -->
+<main class="flex-grow pt-[80px] pb-xl px-md md:px-lg flex justify-center">
+<div class="w-full max-w-[container-max] md:w-[800px] flex flex-col gap-lg mt-md">
+<!-- Student Profile Header Card -->
+<section class="bg-surface-container-lowest rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-surface-container-highest p-md md:p-lg flex flex-col md:flex-row gap-lg items-center md:items-start relative overflow-hidden">
+<!-- Decorative top band -->
+<div class="absolute top-0 left-0 w-full h-2 bg-primary"></div>
+<div class="w-24 h-24 rounded-full overflow-hidden bg-surface-variant border-4 border-surface-container-lowest shadow-sm flex-shrink-0 relative z-10">
+<img alt="Aryan Singh Chauhan"
+     class="w-full h-full object-cover"
+     src="{{ url_for('static', filename='ASC.png') }}">
+</div>
+<div class="flex-grow text-center md:text-left z-10">
+<h1 class="font-headline-lg text-headline-lg text-primary mb-xs">
+    {{ results[0].name }}
+</h1>
+
+<div class="flex flex-wrap justify-center md:justify-start gap-md mt-sm text-on-surface-variant">
+
+    <div class="flex flex-col">
+        <span class="font-label-sm text-label-sm text-outline">
+            Roll No.
+        </span>
+
+        <span class="font-title-md text-title-md text-on-surface">
+            {{ results[0].roll_no }}
+        </span>
     </div>
-    <div class="stat-card">
-      <div class="label">SGPA</div>
-      <div class="value">${currentSemester.sgpa.toFixed(2)}</div>
-      <div class="sub">${currentSemester.label}</div>
+
+    <div class="w-[1px] h-auto bg-outline-variant hidden md:block"></div>
+
+    <div class="flex flex-col">
+        <span class="font-label-sm text-label-sm text-outline">
+            Class
+        </span>
+
+        <span class="font-title-md text-title-md text-on-surface">
+            {{ results[0].class }}
+        </span>
     </div>
-  `;
-}
- 
-function renderTable(semester){
-  const body = document.getElementById('resultsBody');
-  if (!semester.subjects.length){
-    body.innerHTML = `<tr><td colspan="7"><div class="empty-state">No subjects recorded for this semester yet.</div></td></tr>`;
-    return;
-  }
-  body.innerHTML = semester.subjects.map(sub => `
-    <tr>
-      <td class="code">${sub.code}</td>
-      <td>${sub.name}</td>
-      <td class="numeric">${sub.credits}</td>
-      <td class="numeric">${sub.internal}</td>
-      <td class="numeric">${sub.external}</td>
-      <td class="numeric">${sub.total}</td>
-      <td><span class="grade-pill ${gradeClass(sub.grade)}">${sub.grade}</span></td>
+
+</div>
+<div class="flex flex-wrap justify-center md:justify-start gap-md mt-sm text-on-surface-variant">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Roll No.</span>
+<span class="font-title-md text-title-md text-on-surface">2500460100049</span>
+</div>
+<div class="w-[1px] h-auto bg-outline-variant hidden md:block"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Class</span>
+<span class="font-title-md text-title-md text-on-surface">B.Tech CSE - 2rd Year</span>
+</div>
+<div class="w-[1px] h-auto bg-outline-variant hidden md:block"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Semester</span>
+<span class="font-title-md text-title-md text-on-surface">3rd</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Academic Performance Section (Bento Grid Style) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<!-- Results Table (Spans 2 columns on desktop) -->
+<section class="md:col-span-2 bg-surface-container-lowest rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-surface-container-highest overflow-hidden">
+<div class="px-md py-sm border-b border-surface-container-highest bg-surface flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Semester Results</h2>
+<span class="material-symbols-outlined text-outline" data-icon="school">school</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest border-b border-surface-container-highest">
+<th class="py-sm px-md font-label-md text-label-md text-on-surface-variant">Subject</th>
+<th class="py-sm px-md font-label-md text-label-md text-on-surface-variant text-right">Marks Obtained</th>
+<th class="py-sm px-md font-label-md text-label-md text-outline text-right">Max Marks</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-highest">
+
+    {% for result in results %}
+
+    <tr class="hover:bg-surface transition-colors">
+
+        <td class="py-sm px-md font-body-lg text-body-lg text-on-surface font-medium">
+            {{ result.subject }}
+        </td>
+
+        <td class="py-sm px-md font-title-md text-title-md text-primary text-right">
+            {{ result.marks }}
+        </td>
+
+        <td class="py-sm px-md font-body-sm text-body-sm text-outline text-right">
+            {{ result.max_marks }}
+        </td>
+
     </tr>
-  `).join('');
-}
- 
-function renderSemesterOptions(data, activeId){
-  const select = document.getElementById('semSelect');
-  select.innerHTML = data.semesters.map(sem =>
-    `<option value="${sem.id}" ${sem.id === activeId ? 'selected' : ''}>${sem.label}</option>`
-  ).join('');
-}
- 
-function renderTrend(data, activeId){
-  const maxSgpa = Math.max(...data.semesters.map(s => s.sgpa), 10);
-  const trendBars = document.getElementById('trendBars');
-  trendBars.innerHTML = data.semesters.map(sem => {
-    const heightPct = Math.round((sem.sgpa / maxSgpa) * 100);
-    const isCurrent = sem.id === activeId;
-    return `
-      <div class="bar-col" data-sem="${sem.id}" role="button" tabindex="0" aria-label="View ${sem.label}">
-        <div class="bar ${isCurrent ? 'current' : ''}" style="height:${heightPct}%;">
-          <span class="bar-value">${sem.sgpa.toFixed(2)}</span>
-        </div>
-        <div class="bar-label">${sem.label.toUpperCase()}</div>
-      </div>
-    `;
-  }).join('');
- 
-  trendBars.querySelectorAll('.bar-col').forEach(col => {
-    col.addEventListener('click', () => setActiveSemester(col.dataset.sem));
-    col.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' '){
-        e.preventDefault();
-        setActiveSemester(col.dataset.sem);
-      }
-    });
-  });
-}
- 
-/* ============================================================
-   STATE + CONTROLLER
-   ============================================================ */
-let activeSemesterId = studentData.semesters[studentData.semesters.length - 1].id;
- 
-function getSemester(id){
-  return studentData.semesters.find(s => s.id === id);
-}
- 
-function setActiveSemester(id){
-  activeSemesterId = id;
-  const semester = getSemester(id);
-  renderBanner(semester);
-  renderStats(studentData, semester);
-  renderTable(semester);
-  renderSemesterOptions(studentData, id);
-  renderTrend(studentData, id);
-}
- 
-function init(){
-  renderHeader(studentData);
-  setActiveSemester(activeSemesterId);
- 
-  document.getElementById('semSelect').addEventListener('change', e => {
-    setActiveSemester(e.target.value);
-  });
- 
-  document.getElementById('downloadBtn').addEventListener('click', () => {
-    const btn = document.getElementById('downloadBtn');
-    const original = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span>Preparing transcript…</span>';
-    // Replace with a real request to your transcript-generation endpoint,
-    // e.g. fetch(`/api/students/${studentData.roll}/transcript`) returning a PDF blob.
-    setTimeout(() => {
-      btn.innerHTML = original;
-      btn.disabled = false;
-      alert('Transcript ready (demo only — connect this to your transcript API).');
-    }, 900);
-  });
-}
- 
-init();
-</script>
-</body>
-</html>
- 
- 
+
+    {% endfor %}
+
+</tbody>
+</table>
+</div>
+</section>
+<!-- Summary Cards (Right Column) -->
+<div class="flex flex-col gap-md">
+<!-- Aggregate Score Card -->
+<section class="bg-primary-container text-on-primary-container rounded-xl shadow-sm p-md flex flex-col justify-center items-center relative overflow-hidden group">
+<!-- Subtle background decoration -->
+<div class="absolute -right-8 -top-8 opacity-10 group-hover:scale-110 transition-transform duration-500">
+<span class="material-symbols-outlined text-[120px]" data-icon="workspace_premium" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+<span class="font-label-md text-label-md opacity-80 uppercase tracking-wider mb-xs relative z-10">Aggregate</span>
+<div class="flex items-baseline gap-xs relative z-10">
+<span class="font-display-lg text-display-lg font-bold">
+    {{ percentage }}
+</span>
+<span class="font-title-md text-title-md">%</span>
+</div>
+<span class="font-label-sm text-label-sm mt-sm bg-on-primary-container text-primary-container px-sm py-[2px] rounded-full relative z-10">First Class Distinction</span>
+</section>
+<!-- Total Marks Mini Card -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container-highest p-md flex flex-col justify-center items-center">
+
+    <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-xs">
+        Total Score
+    </span>
+
+    <div class="flex items-baseline gap-xs">
+
+        <span class="font-headline-lg text-headline-lg text-on-surface">
+            {{ total_marks }}
+        </span>
+
+        <span class="font-body-sm text-body-sm text-outline">
+            / {{ max_marks }}
+        </span>
+
+    </div>
+
+</section>
+<!-- Actions -->
+<button class="mt-auto bg-primary text-on-primary hover:bg-on-primary-fixed-variant focus:ring-2 focus:ring-tertiary-container focus:outline-none transition-all rounded-lg py-sm px-md font-label-md text-label-md flex items-center justify-center gap-xs shadow-sm w-full">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+                        Download PDF
+                    </button>
+</div>
+</div>
+<!-- Security Footer -->
+<div class="text-center mt-md flex items-center justify-center gap-xs text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+                Secure Academic Record - Maharana Pratap Engineering College
+            </div>
+</div>
+</main>
+</body></html>
