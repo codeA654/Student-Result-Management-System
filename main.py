@@ -68,25 +68,150 @@ def dashboard():
 
     cursor = db.cursor(dictionary=True)
 
-    query = """
-        SELECT
-            student_id,
-            roll_no,
-            name,
-            class
-        FROM students
-    """
+    # -----------------------------
+    # Faculty details
+    # -----------------------------
 
-    cursor.execute(query)
+    cursor.execute("""
+        SELECT
+            faculty_id,
+            name,
+            designation,
+            department,
+            email,
+            phone,
+            specialization,
+            joining_date,
+            office_room,
+            courses
+        FROM faculty
+        WHERE faculty_id = %s
+    """, ("FAC-1001",))
+
+    faculty = cursor.fetchone()
+
+    if not faculty:
+        cursor.close()
+        return "Faculty record not found", 404
+
+
+    # -----------------------------
+    # Total students
+    # -----------------------------
+
+    cursor.execute("""
+        SELECT COUNT(*) AS total
+        FROM students
+    """)
+
+    total_students = cursor.fetchone()["total"]
+
+
+    # -----------------------------
+    # Total result entries
+    # -----------------------------
+
+    cursor.execute("""
+        SELECT COUNT(*) AS total
+        FROM results
+    """)
+
+    total_results = cursor.fetchone()["total"]
+
+
+    # -----------------------------
+    # Overall class average
+    # -----------------------------
+
+    cursor.execute("""
+        SELECT
+            COALESCE(
+                ROUND(
+                    SUM(marks) / NULLIF(SUM(max_marks), 0) * 100,
+                    1
+                ),
+                0
+            ) AS average
+        FROM results
+    """)
+
+    class_average = cursor.fetchone()["average"]
+
+
+    # -----------------------------
+    # Student performance
+    # -----------------------------
+
+    cursor.execute("""
+        SELECT
+            s.student_id,
+            s.name,
+            s.roll_no,
+            s.class,
+
+            COUNT(r.result_id) AS result_count,
+
+            COALESCE(
+                ROUND(
+                    SUM(r.marks) /
+                    NULLIF(SUM(r.max_marks), 0) * 100,
+                    1
+                ),
+                0
+            ) AS average
+
+        FROM students s
+
+        LEFT JOIN results r
+            ON s.student_id = r.student_id
+
+        GROUP BY
+            s.student_id,
+            s.name,
+            s.roll_no,
+            s.class
+
+        ORDER BY s.student_id
+    """)
+
     students = cursor.fetchall()
 
     cursor.close()
 
-    return render_template(
-        "faculty_dashboard.html",
-        students=students
+
+    # -----------------------------
+    # Faculty initials
+    # -----------------------------
+
+    name_parts = faculty["name"].replace("Dr. ", "").split()
+
+    faculty_initials = "".join(
+        part[0].upper()
+        for part in name_parts[:2]
     )
 
+
+    # -----------------------------
+    # Courses
+    # -----------------------------
+
+    courses = [
+        course.strip()
+        for course in faculty["courses"].split(",")
+        if course.strip()
+    ]
+
+
+    return render_template(
+        "faculty_dashboard.html",
+        faculty=faculty,
+        faculty_initials=faculty_initials,
+        courses=courses,
+        students=students,
+        total_students=total_students,
+        total_results=total_results,
+        class_average=class_average
+    )
 
 # ============================================================
 # STUDENT LOGIN
