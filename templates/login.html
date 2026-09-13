@@ -1,232 +1,636 @@
 <!DOCTYPE html>
-
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Faculty Portal Login</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        "colors": {
-                "inverse-surface": "#e2e2e8",
-                "error": "#ffb4ab",
-                "primary-fixed-dim": "#00dbe7",
-                "surface-bright": "#37393e",
-                "on-secondary": "#002d6d",
-                "surface-dim": "#111318",
-                "secondary": "#afc6ff",
-                "secondary-container": "#548dff",
-                "tertiary-fixed-dim": "#d1bcff",
-                "on-secondary-fixed-variant": "#00429a",
-                "tertiary-fixed": "#e9ddff",
-                "outline-variant": "#3a494b",
-                "on-primary-container": "#006a71",
-                "primary-container": "#00f2ff",
-                "secondary-fixed-dim": "#afc6ff",
-                "inverse-on-surface": "#2f3035",
-                "on-background": "#e2e2e8",
-                "on-tertiary-fixed-variant": "#5700c9",
-                "surface-container": "#1e2024",
-                "surface-variant": "#333539",
-                "on-primary-fixed-variant": "#004f54",
-                "surface-container-highest": "#333539",
-                "inverse-primary": "#00696f",
-                "tertiary-container": "#e3d4ff",
-                "outline": "#849495",
-                "on-surface": "#e2e2e8",
-                "surface": "#111318",
-                "error-container": "#93000a",
-                "primary": "#e1fdff",
-                "secondary-fixed": "#d9e2ff",
-                "surface-container-high": "#282a2e",
-                "on-tertiary-fixed": "#23005b",
-                "background": "#111318",
-                "on-error-container": "#ffdad6",
-                "on-primary-fixed": "#002022",
-                "surface-container-low": "#1a1c20",
-                "surface-tint": "#00dbe7",
-                "primary-fixed": "#74f5ff",
-                "tertiary": "#fcf5ff",
-                "on-error": "#690005",
-                "on-secondary-fixed": "#001944",
-                "on-primary": "#00363a",
-                "on-tertiary": "#3c0090",
-                "on-surface-variant": "#b9cacb",
-                "on-secondary-container": "#002760",
-                "surface-container-lowest": "#0c0e12",
-                "on-tertiary-container": "#7318ff"
-        },
-        "borderRadius": {
-                "DEFAULT": "0.125rem",
-                "lg": "0.25rem",
-                "xl": "0.5rem",
-                "full": "0.75rem"
-        },
-        "spacing": {
-                "container-max-width": "1280px",
-                "base-unit": "4px",
-                "gutter": "24px",
-                "margin-mobile": "16px",
-                "margin-desktop": "64px",
-                "base": "8px",
-                "md": "24px",
-                "xs": "4px",
-                "lg": "40px",
-                "xl": "64px",
-                "sm": "12px"
-        },
-        "fontFamily": {
-                "headline-md": [
-                        "Space Grotesk"
-                ],
-                "code-sm": [
-                        "JetBrains Mono"
-                ],
-                "display-lg-mobile": [
-                        "Space Grotesk"
-                ],
-                "display-lg": [
-                        "Space Grotesk"
-                ],
-                "label-caps": [
-                        "JetBrains Mono"
-                ],
-                "body-lg": [
-                        "Hanken Grotesk"
-                ],
-                "body-md": [
-                        "Hanken Grotesk"
-                ],
-                "title-md": ["Space Grotesk"],
-                "body-sm": ["Hanken Grotesk"],
-                "headline-lg": ["Space Grotesk"],
-                "label-sm": ["JetBrains Mono"],
-                "headline-lg-mobile": ["Space Grotesk"],
-                "label-md": ["JetBrains Mono"]
-        },
-        "fontSize": {
-                "headline-md": [
-                        "24px",
-                        {
-                                "lineHeight": "1.3",
-                                "fontWeight": "600"
-                        }
-                ],
-                "code-sm": [
-                        "13px",
-                        {
-                                "lineHeight": "1.5",
-                                "fontWeight": "400"
-                        }
-                ],
-                "display-lg-mobile": [
-                        "32px",
-                        {
-                                "lineHeight": "1.2",
-                                "letterSpacing": "-0.01em",
-                                "fontWeight": "700"
-                        }
-                ],
-                "display-lg": [
-                        "48px",
-                        {
-                                "lineHeight": "1.1",
-                                "letterSpacing": "-0.02em",
-                                "fontWeight": "700"
-                        }
-                ],
-                "label-caps": [
-                        "12px",
-                        {
-                                "lineHeight": "1.0",
-                                "letterSpacing": "0.1em",
-                                "fontWeight": "500"
-                        }
-                ],
-                "body-lg": [
-                        "18px",
-                        {
-                                "lineHeight": "1.6",
-                                "fontWeight": "400"
-                        }
-                ],
-                "body-md": [
-                        "16px",
-                        {
-                                "lineHeight": "1.6",
-                                "fontWeight": "400"
-                        }
-                ],
-                "title-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-                "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
-                "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }]
-        }
-},
-    },
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Records Portal — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1D22;
+    --ink-soft:#5A5D66;
+    --paper:#F1EFE9;
+    --panel:#FFFFFF;
+    --navy:#1E2A47;
+    --navy-deep:#141D33;
+    --gold:#B08A4E;
+    --gold-soft:#E9DCC3;
+    --line:#DCD8CD;
+    --line-strong:#C6C1B3;
+    --error:#A83B32;
+    --radius:10px;
+    --accent: var(--navy);
+    --accent-soft: #E4E9F1;
   }
-</script>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:var(--paper);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 20px;
+  }
+  .shell{
+    width:100%;
+    max-width:960px;
+    min-height:600px;
+    background:var(--panel);
+    border-radius:18px;
+    box-shadow:0 30px 60px -25px rgba(20,29,51,0.35), 0 2px 8px rgba(20,29,51,0.06);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    overflow:hidden;
+    transition:box-shadow .3s ease;
+  }
+
+  /* ---------- Brand panel ---------- */
+  .brand{
+    position:relative;
+    background:linear-gradient(180deg,var(--navy-deep),var(--navy) 70%);
+    color:#F1EFE9;
+    padding:48px 40px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+    transition:background .5s ease;
+  }
+  .brand[data-role="faculty"]{
+    background:linear-gradient(180deg,#241C10,#3A2E17 70%);
+  }
+  .ledger{
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(to bottom, rgba(241,239,233,0.06) 0px, rgba(241,239,233,0.06) 1px, transparent 1px, transparent 42px),
+      repeating-linear-gradient(to right, rgba(241,239,233,0.04) 0px, rgba(241,239,233,0.04) 1px, transparent 1px, transparent 84px);
+    opacity:0.9;
+    pointer-events:none;
+  }
+  .brand-top, .brand-bottom{position:relative; z-index:1;}
+  .mark{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .mark-glyph{
+    width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:17px;
+    flex-shrink:0;
+    color:var(--gold-soft);
+  }
+  .mark-name{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:#C7C2B4;
+  }
+  h1.headline{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:34px;
+    line-height:1.18;
+    margin:36px 0 14px;
+    max-width:280px;
+  }
+  .sub{
+    font-size:14.5px;
+    line-height:1.6;
+    color:#C7C2B4;
+    max-width:290px;
+  }
+  .role-line{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:0.06em;
+    color:var(--gold-soft);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:4px;
+  }
+  .role-line::before{
+    content:"";
+    width:16px;height:1px;
+    background:var(--gold-soft);
+  }
+  .term{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:#8B8778;
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- Form panel ---------- */
+  .formside{
+    padding:48px 44px;
+    display:flex;
+    flex-direction:column;
+  }
+  .tabs{
+    display:flex;
+    position:relative;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    padding:4px;
+    background:#F7F6F2;
+    margin-bottom:34px;
+  }
+  .tab-slider{
+    position:absolute;
+    top:4px; bottom:4px; left:4px;
+    width:calc(50% - 4px);
+    background:var(--panel);
+    border-radius:999px;
+    box-shadow:0 2px 6px rgba(20,29,51,0.14);
+    transition:transform .32s cubic-bezier(.65,0,.35,1), background .32s ease;
+    z-index:0;
+  }
+  [data-role="faculty"] ~ .formside .tab-slider,
+  .tabs[data-active="faculty"] .tab-slider{
+    transform:translateX(100%);
+  }
+  .tab-btn{
+    flex:1;
+    position:relative;
+    z-index:1;
+    border:none;
+    background:transparent;
+    padding:11px 14px;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    transition:color .25s ease;
+  }
+  .tab-btn[aria-selected="true"]{color:var(--ink);}
+  .tab-btn .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.05em;
+    padding:1px 6px;
+    border-radius:4px;
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .form-head{margin-bottom:22px;}
+  .form-head h2{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:22px;
+    margin:0 0 6px;
+  }
+  .form-head p{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  form{display:flex; flex-direction:column; gap:16px;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--ink);
+    display:flex;
+    justify-content:space-between;
+  }
+  .field label .hint{
+    font-weight:400;
+    color:var(--ink-soft);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+  }
+  .field input, .field select{
+    border:1px solid var(--line-strong);
+    border-radius:8px;
+    padding:11px 13px;
+    font-size:14.5px;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    background:#FBFAF8;
+    outline:none;
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    width:100%;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+    background:#fff;
+  }
+  .field input.invalid{
+    border-color:var(--error);
+  }
+  .error-msg{
+    font-size:12px;
+    color:var(--error);
+    min-height:14px;
+    margin-top:-2px;
+  }
+
+  .row-between{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:12.5px;
+    margin-top:-2px;
+  }
+  .remember{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .remember input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;}
+  .link-btn{
+    background:none;border:none;padding:0;
+    color:var(--accent);
+    font-size:12.5px;
+    font-weight:500;
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .link-btn:hover{text-decoration:underline;}
+
+  .submit{
+    margin-top:6px;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:13px;
+    font-size:14.5px;
+    font-weight:500;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:background .2s ease, transform .12s ease;
+  }
+  .submit:hover{filter:brightness(1.08);}
+  .submit:active{transform:scale(0.99);}
+  .submit .spinner{
+    width:14px;height:14px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.4);
+    border-top-color:#fff;
+    display:none;
+    animation:spin .7s linear infinite;
+  }
+  .submit.loading .spinner{display:inline-block;}
+  .submit.loading .btn-label{opacity:0.85;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .foot-note{
+    margin-top:22px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .foot-note button{
+    background:none;border:none;padding:0;
+    color:var(--accent);
+    font-weight:500;
+    cursor:pointer;
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px;
+    padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  @media (max-width:760px){
+    .shell{grid-template-columns:1fr; min-height:unset;}
+    .brand{padding:36px 30px; min-height:200px;}
+    h1.headline{font-size:26px; margin-top:24px;}
+    .formside{padding:36px 28px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .tab-slider, .brand, .submit{transition:none;}
+    .spinner{animation:none;}
+  }
+</style>
 </head>
-<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col font-body-md relative overflow-x-hidden">
-<!-- TopAppBar Component (Linear/Transactional intent: Supressed for login) -->
-<!-- Content Canvas Starts -->
-<main class="flex-grow flex items-center justify-center p-lg w-full max-w-container-max-width mx-auto relative z-10">
-<div class="bg-white w-full md:max-w-[900px] rounded-xl shadow-lg border border-gray-200 flex flex-col md:flex-row overflow-hidden relative">
-<!-- Hero / Logo Area -->
-<div class="p-xl flex-1 flex flex-col items-center justify-center relative z-10 border-b md:border-b-0 md:border-r border-gray-200">
-<div class="mb-lg">
-<span class="material-symbols-outlined text-[64px] text-blue-900">school</span>
-</div>
-<h1 class="font-headline-md text-headline-md text-blue-900 text-center mb-sm tracking-wide">Academic Portal</h1>
-<p class="font-body-md text-body-md text-gray-600 text-center max-w-[280px]">Secure access for faculty and staff members.</p>
-</div>
-<!-- Login Form -->
-<!-- Secondary Actions & Security Indicator -->
-<div class="flex-1 flex flex-col p-xl relative z-10"><form class="flex flex-col gap-md flex-grow"><div class="flex flex-col gap-xs"><label class="font-label-caps text-label-caps text-blue-900 tracking-widest" for="employee-id">EMPLOYEE ID</label><input class="w-full bg-gray-50 border border-gray-300 text-gray-900 rounded-DEFAULT px-md py-sm focus:border-blue-900 focus:ring-1 focus:ring-blue-900 outline-none transition-all placeholder-gray-400" id="employee-id" placeholder="e.g. FAC-10294" required="" type="text"/></div>
-<div class="flex flex-col gap-xs relative"><div class="flex justify-between items-center"><label class="font-label-caps text-label-caps text-blue-900 tracking-widest" for="password">PASSWORD</label><a class="font-label-sm text-label-sm text-blue-700 hover:text-blue-900 transition-colors focus:ring-2 focus:ring-blue-900 rounded-sm hover:underline" href="#">Forgot Password?</a></div><div class="relative w-full"><input class="w-full bg-gray-50 border border-gray-300 text-gray-900 rounded-DEFAULT pl-md pr-xl py-sm focus:border-blue-900 focus:ring-1 focus:ring-blue-900 outline-none transition-all placeholder-gray-400" id="password" placeholder="••••••••" required="" type="password"/>
-<button aria-label="Toggle password visibility" class="absolute right-sm top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none p-xs rounded-sm focus:ring-2 focus:ring-blue-900 transition-colors" id="toggle-password" type="button"><span class="material-symbols-outlined text-title-md">visibility_off</span></button></div></div>
-<button 
-    class="w-full bg-blue-900 text-white font-label-caps text-label-caps py-sm px-md rounded-DEFAULT hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white focus:ring-blue-900 transition-all flex justify-center items-center gap-sm mt-md shadow-md tracking-widest"
-    type="button"
-    onclick="window.location.href='/faculty-dashboard'">
+<body>
 
-    <span class="material-symbols-outlined text-body-lg">login</span>
-    SECURE LOGIN
+<div class="shell">
+  <!-- Brand / context panel -->
+  <div class="brand" data-role="student" id="brandPanel">
+    <div class="ledger" aria-hidden="true"></div>
+    <div class="brand-top">
+      <div class="mark">
+        <div class="mark-glyph">R</div>
+        <div class="mark-name">Records Office</div>
+      </div>
+      <h1 class="headline" id="brandHeadline">Your results,<br>on the record.</h1>
+      <p class="sub" id="brandSub">Sign in to view marksheets, transcripts, and semester history.</p>
+    </div>
+    <div class="brand-bottom">
+      <div class="role-line" id="roleLine">Signing in as student</div>
+      <div class="term">Academic Year 2026&ndash;27</div>
+    </div>
+  </div>
 
-</button>
-<div class="flex flex-col items-center gap-md pt-lg mt-auto"><a class="font-label-sm text-label-sm text-blue-700 hover:text-blue-900 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-900 rounded-sm" href="#">Contact IT Support</a><div class="flex items-center gap-xs text-blue-900 bg-blue-50 border border-blue-200 px-md py-xs rounded-full"><span class="material-symbols-outlined text-label-sm" style='font-variation-settings: "FILL" 1;'>lock</span><span class="font-label-sm text-label-sm">End-to-End Encrypted</span></div></div></div>
-</div>
-</main>
-<!-- Footer Component -->
-<footer class="bg-white/80 backdrop-blur-md w-full mt-auto border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-md p-md px-xl relative z-10">
-<div class="font-label-caps text-label-caps text-blue-900 tracking-widest">Institutional Result Portal</div>
-<div class="flex gap-md">
-<a class="font-label-sm text-label-sm text-gray-600 hover:text-blue-900 transition-colors focus:ring-2 focus:ring-blue-900 rounded-sm" href="#">Privacy Policy</a>
-<a class="font-label-sm text-label-sm text-gray-600 hover:text-blue-900 transition-colors focus:ring-2 focus:ring-blue-900 rounded-sm" href="#">Support</a>
-<a class="font-label-sm text-label-sm text-gray-600 hover:text-blue-900 transition-colors focus:ring-2 focus:ring-blue-900 rounded-sm" href="#">Security Standards</a>
-</div>
-<div class="font-code-sm text-code-sm text-gray-500">
-            © 2024 Institutional Result Portal. Secure Academic Session.
+  <!-- Form panel -->
+  <div class="formside">
+    <div class="tabs" id="tabs" data-active="student" role="tablist" aria-label="Choose account type">
+      <div class="tab-slider" aria-hidden="true"></div>
+      <button class="tab-btn" role="tab" id="tabStudent" aria-selected="true" aria-controls="panel-student">
+        Student <span class="tag">STU</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tabFaculty" aria-selected="false" aria-controls="panel-faculty">
+        Faculty <span class="tag">FAC</span>
+      </button>
+    </div>
+
+    <!-- Student form -->
+    <div id="panel-student" role="tabpanel" aria-labelledby="tabStudent">
+      <div class="form-head">
+        <h2>Student sign in</h2>
+        <p>Use the roll number issued by your department.</p>
+      </div>
+      <form id="studentForm"
+      action="{{ url_for('student_login') }}"
+      method="POST">
+        <div class="field">
+          <label for="stuRoll">Roll number <span class="hint">e.g. 22CSE0147</span></label>
+          <input type="text" id="stuRoll" name="rollNumber" autocomplete="username" placeholder="22CSE0147" required>
+          <div class="error-msg" id="stuRollError"></div>
         </div>
-</footer>
+        <div class="field">
+          <label for="stuPassword">Password</label>
+          <input type="password" id="stuPassword" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <div class="error-msg" id="stuPasswordError"></div>
+        </div>
+        <div class="row-between">
+          <label class="remember">
+            <input type="checkbox" name="remember"> Keep me signed in
+          </label>
+          <button type="button" class="link-btn">Forgot password?</button>
+        </div>
+        <button type="submit" class="submit" id="studentSubmit">
+          <span class="spinner"></span>
+          <span class="btn-label">Sign in as student</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Faculty form -->
+    <div id="panel-faculty" role="tabpanel" aria-labelledby="tabFaculty" hidden>
+      <div class="form-head">
+        <h2>Faculty sign in</h2>
+        <p>Use your official college email address.</p>
+      </div>
+      <form id="facultyForm" action="{{ url_for('login') }}" method="POST">
+
+    <div class="field">
+        <label for="facEmail">Teacher ID</label>
+        <input type="text"
+               id="facEmail"
+               name="teacher_id"
+               autocomplete="username"
+               placeholder="FAC-1001"
+               required>
+        <div class="error-msg" id="facEmailError"></div>
+    </div>
+
+    <div class="field">
+        <label for="facPassword">Password</label>
+        <input type="password"
+               id="facPassword"
+               name="password"
+               autocomplete="current-password"
+               placeholder="Enter your password"
+               required>
+        <div class="error-msg" id="facPasswordError"></div>
+    </div>
+
+    <div class="field">
+        <label for="facDept">Department</label>
+        <select id="facDept" name="department" required>
+            <option value="" disabled selected>Select department</option>
+            <option value="cse">Computer Science & Engineering</option>
+            <option value="ece">Electronics & Communication</option>
+            <option value="mech">Mechanical Engineering</option>
+            <option value="civil">Civil Engineering</option>
+            <option value="math">Mathematics & Sciences</option>
+        </select>
+        <div class="error-msg" id="facDeptError"></div>
+    </div>
+
+    <div class="row-between">
+        <label class="remember">
+            <input type="checkbox" name="remember"> Keep me signed in
+        </label>
+        <button type="button" class="link-btn">Forgot password?</button>
+    </div>
+
+    <button type="submit" class="submit" id="facultySubmit">
+        <span class="spinner"></span>
+        <span class="btn-label">Sign in as faculty</span>
+    </button>
+
+</form>
+    </div>
+
+    <p class="foot-note" id="footNote">
+      Not a student? <button type="button" id="switchLink">Sign in as faculty instead</button>
+    </p>
+  </div>
+</div>
+
 <script>
-        document.getElementById('toggle-password').addEventListener('click', function() {
-            const passwordInput = document.getElementById('password');
-            const icon = this.querySelector('.material-symbols-outlined');
-            
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.textContent = 'visibility';
-            } else {
-                passwordInput.type = 'password';
-                icon.textContent = 'visibility_off';
-            }
-        });
-    </script>
-</body></html>
+(function(){
+  // Point this at wherever your backend is running.
+  const API_BASE_URL = 'http://localhost:4000';
+
+  const tabs = document.getElementById('tabs');
+  const tabStudent = document.getElementById('tabStudent');
+  const tabFaculty = document.getElementById('tabFaculty');
+  const panelStudent = document.getElementById('panel-student');
+  const panelFaculty = document.getElementById('panel-faculty');
+  const brandPanel = document.getElementById('brandPanel');
+  const brandHeadline = document.getElementById('brandHeadline');
+  const brandSub = document.getElementById('brandSub');
+  const roleLine = document.getElementById('roleLine');
+  const switchLink = document.getElementById('switchLink');
+  const footNote = document.getElementById('footNote');
+
+  const copy = {
+    student: {
+      headline: 'Your results,<br>on the record.',
+      sub: 'Sign in to view marksheets, transcripts, and semester history.',
+      role: 'Signing in as student',
+      foot: 'Not a student? <button type="button" id="switchLink">Sign in as faculty instead</button>'
+    },
+    faculty: {
+      headline: 'Enter marks,<br>close the loop.',
+      sub: 'Sign in to upload results, track submissions, and review class performance.',
+      role: 'Signing in as faculty',
+      foot: 'Not faculty? <button type="button" id="switchLink">Sign in as student instead</button>'
+    }
+  };
+
+  function setRole(role){
+    tabs.setAttribute('data-active', role);
+    brandPanel.setAttribute('data-role', role);
+
+    const isStudent = role === 'student';
+    tabStudent.setAttribute('aria-selected', String(isStudent));
+    tabFaculty.setAttribute('aria-selected', String(!isStudent));
+    panelStudent.hidden = !isStudent;
+    panelFaculty.hidden = isStudent;
+
+    const c = copy[role];
+    brandHeadline.innerHTML = c.headline;
+    brandSub.textContent = c.sub;
+    roleLine.textContent = c.role;
+    footNote.innerHTML = c.foot;
+    document.getElementById('switchLink').addEventListener('click', function(){
+      setRole(isStudent ? 'faculty' : 'student');
+    });
+
+    // move focus to the first field of the newly shown form for keyboard users
+    const target = isStudent ? document.getElementById('stuRoll') : document.getElementById('facEmail');
+    if (document.activeElement && document.activeElement.closest('.tabs')) {
+      target.focus({preventScroll:true});
+    }
+  }
+
+  tabStudent.addEventListener('click', () => setRole('student'));
+  tabFaculty.addEventListener('click', () => setRole('faculty'));
+  switchLink.addEventListener('click', () => setRole('faculty'));
+
+  // Arrow-key tab navigation (roving tabindex pattern for a11y)
+  tabs.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      const active = tabs.getAttribute('data-active');
+      setRole(active === 'student' ? 'faculty' : 'student');
+      (active === 'student' ? tabFaculty : tabStudent).focus();
+    }
+  });
+
+  // ---- Validation helpers ----
+  function showError(inputEl, errorEl, message){
+    inputEl.classList.toggle('invalid', !!message);
+    errorEl.textContent = message || '';
+  }
+
+  function validateStudent(){
+    let ok = true;
+    const roll = document.getElementById('stuRoll');
+    const pass = document.getElementById('stuPassword');
+
+    if (!roll.value.trim()){
+      showError(roll, document.getElementById('stuRollError'), 'Enter your roll number.');
+      ok = false;
+    } else {
+      showError(roll, document.getElementById('stuRollError'), '');
+    }
+
+    if (!pass.value){
+      showError(pass, document.getElementById('stuPasswordError'), 'Enter your password.');
+      ok = false;
+    } else {
+      showError(pass, document.getElementById('stuPasswordError'), '');
+    }
+    return ok;
+  }
+
+  function validateFaculty(){
+    let ok = true;
+
+    const teacherId = document.getElementById('facEmail');
+    const pass = document.getElementById('facPassword');
+    const dept = document.getElementById('facDept');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ 
+    if (!email.value.trim() || !emailPattern.test(email.value.trim())){
+      showError(email, document.getElementById('facEmailError'), 'Enter a valid college email.');
+      ok = false;
+    } else {
+        showError(
+            teacherId,
+            document.getElementById('facEmailError'),
+            ''
+        );
+    }
+
+    if (!pass.value){
+        showError(
+            pass,
+            document.getElementById('facPasswordError'),
+            'Enter your password.'
+        );
+        ok = false;
+    } else {
+        showError(
+            pass,
+            document.getElementById('facPasswordError'),
+            ''
+        );
+    }
+
+    if (!dept.value){
+        showError(
+            dept,
+            document.getElementById('facDeptError'),
+            'Select your department.'
+        );
+        ok = false;
+    } else {
+        showError(
+            dept,
+            document.getElementById('facDeptError'),
+            ''
+        );
+    }
+
+    return ok;
+  }
+ 
+  function handleSubmit(formId, submitBtnId, validateFn, role){
+    const form = document.getElementById(formId);
+    const btn = document.getElementById(submitBtnId);
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (!validateFn()) return;
+ 
+      btn.classList.add('loading');
+      btn.disabled = true;
+      // Simulated auth call — replace with a real API request.
+      setTimeout(function(){
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        alert('Signed in as ' + role + ' (demo only — connect this to your auth API).');
+      }, 900);
+    });
+  }
+ 
+  handleSubmit('studentForm', 'studentSubmit', validateStudent, 'student');
+  handleSubmit('facultyForm', 'facultySubmit', validateFaculty, 'faculty');
+})();
+</script>
+</body>
+</html>
