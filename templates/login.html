@@ -610,22 +610,26 @@
     return ok;
   }
  
-  function handleSubmit(formId, submitBtnId, validateFn, role){
+  function handleSubmit(formId, submitBtnId, validateFn, role) {
 
     const form = document.getElementById(formId);
     const btn = document.getElementById(submitBtnId);
 
-    form.addEventListener('submit', function(e){
+    form.addEventListener('submit', function(e) {
 
+        // Stop submission only if validation fails
         if (!validateFn()) {
             e.preventDefault();
             return;
         }
 
+        // Show loading state
         btn.classList.add('loading');
         btn.disabled = true;
 
-        // Let the form submit normally to Flask
+        // IMPORTANT:
+        // Do NOT use e.preventDefault() here.
+        // The form must submit normally to Flask.
     });
 }
  

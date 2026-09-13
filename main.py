@@ -51,26 +51,35 @@ def login():
 
     password = request.form.get("password")
 
-    # Temporary faculty login
-    if teacher_id == "FAC-1001" and password == "admin123":
-        return redirect(url_for("dashboard"))
+    cursor = db.cursor(dictionary=True)
 
-    return "Invalid Teacher ID or Password", 401
+    cursor.execute("""
+        SELECT faculty_id
+        FROM faculty_accounts
+        WHERE faculty_id = %s
+          AND password = %s
+    """, (teacher_id, password))
 
+    faculty = cursor.fetchone()
+    cursor.close()
+
+    if not faculty:
+        return "Invalid Faculty ID or Password", 401
+
+    return redirect(url_for(
+        "dashboard",
+        faculty_id=faculty["faculty_id"]
+    ))
 
 # ============================================================
 # FACULTY DASHBOARD
 # ============================================================
 
 @app.route("/dashboard")
-@app.route("/faculty-dashboard")
-def dashboard():
+@app.route("/faculty-profile/<faculty_id>")
+def faculty_profile(faculty_id):
 
     cursor = db.cursor(dictionary=True)
-
-    # -----------------------------
-    # Faculty details
-    # -----------------------------
 
     cursor.execute("""
         SELECT
@@ -86,13 +95,158 @@ def dashboard():
             courses
         FROM faculty
         WHERE faculty_id = %s
-    """, ("FAC-1001",))
+    """, (faculty_id,))
+
+    faculty = cursor.fetchone()
+
+    cursor.close()
+
+    if not faculty:
+        return "Faculty not found", 404
+
+    # Generate initials
+    name_parts = faculty["name"].replace("Dr. ", "").split()
+
+    faculty_initials = "".join(
+        part[0].upper()
+        for part in name_parts[:2]
+    )
+
+    # Convert courses string into a list
+    courses = [
+        course.strip()
+        for course in faculty["courses"].split(",")
+        if course.strip()
+    ]
+
+    return render_template(
+        "faculty_profile.html",
+        faculty=faculty,
+        faculty_initials=faculty_initials,
+        courses=courses
+    )
+
+@app.route("/faculty-dashboard")
+def dashboard():
+
+    faculty_id = request.args.get("faculty_id")
+
+    if not faculty_id:
+        return "Faculty ID missing", 400
+
+    cursor = db.cursor(dictionary=True)
+
+    # Faculty information
+    cursor.execute("""
+        SELECT faculty_id, name
+        FROM faculty
+        WHERE faculty_id = %s
+    """, (faculty_id,))
 
     faculty = cursor.fetchone()
 
     if not faculty:
         cursor.close()
-        return "Faculty record not found", 404
+        return "Faculty not found", 404
+
+    # Student count
+    cursor.execute("""
+        SELECT COUNT(*) AS total
+        FROM students
+    """)
+    total_students = cursor.fetchone()["total"]
+
+    # Results count
+    cursor.execute("""
+        SELECT COUNT(*) AS total
+        FROM results
+    """)
+    total_results = cursor.fetchone()["total"]
+
+    # Class average
+    cursor.execute("""
+        SELECT
+            COALESCE(
+                ROUND(
+                    SUM(marks) / NULLIF(SUM(max_marks), 0) * 100,
+                    1
+                ),
+                0
+            ) AS average
+        FROM results
+    """)
+
+    class_average = float(
+        cursor.fetchone()["average"] or 0
+    )
+
+    # Student performance
+    cursor.execute("""
+        SELECT
+            s.student_id,
+            s.name,
+            s.roll_no,
+            s.class,
+            COUNT(r.subject) AS result_count,
+            COALESCE(
+                ROUND(
+                    SUM(r.marks) /
+                    NULLIF(SUM(r.max_marks), 0) * 100,
+                    1
+                ),
+                0
+            ) AS average
+        FROM students s
+        LEFT JOIN results r
+            ON s.student_id = r.student_id
+        GROUP BY
+            s.student_id,
+            s.name,
+            s.roll_no,
+            s.class
+        ORDER BY s.student_id
+    """)
+
+    students = cursor.fetchall()
+
+    # Convert averages to float
+    for student in students:
+        student["average"] = float(
+            student["average"] or 0
+        )
+
+    strong_students = sum(
+        1 for s in students if s["average"] >= 75
+    )
+
+    attention_students = sum(
+        1 for s in students if s["average"] < 50
+    )
+
+    cursor.close()
+
+    # Faculty initials
+    faculty_initials = ""
+
+    if faculty:
+        name_parts = faculty["name"].replace("Dr. ", "").split()
+
+        faculty_initials = "".join(
+            part[0].upper()
+            for part in name_parts[:2]
+        )
+
+    return render_template(
+        "faculty_dashboard.html",
+        faculty=faculty,
+        faculty_initials=faculty_initials,
+        students=students,
+        total_students=total_students,
+        total_results=total_results,
+        class_average=class_average,
+        strong_students=strong_students,
+        attention_students=attention_students
+    )
 
 
     # -----------------------------
