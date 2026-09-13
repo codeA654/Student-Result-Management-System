@@ -1,45 +1,48 @@
 from importlib import import_module
 
+# Flask
 flask = import_module("flask")
 Flask = flask.Flask
 render_template = flask.render_template
 request = flask.request
 redirect = flask.redirect
 url_for = flask.url_for
+
+# MySQL
 mysql_connector = import_module("mysql.connector")
+
 
 app = Flask(__name__)
 
 
-# ==============================
-# MYSQL DATABASE CONNECTION
-# ==============================
+# ============================================================
+# DATABASE CONNECTION
+# ============================================================
 
 db = mysql_connector.connect(
     host="localhost",
     user="root",
-    password="ARYAn2005",
+    password="ARYAn2005",   # <-- PUT YOUR MYSQL PASSWORD HERE
     database="srms"
 )
 
 
-# ==============================
-# LOGIN PAGE
-# ==============================
+# ============================================================
+# HOME / LOGIN PAGE
+# ============================================================
 
 @app.route("/")
 def home():
     return render_template("login.html")
 
 
-# ==============================
-# LOGIN
-# ==============================
+# ============================================================
+# FACULTY LOGIN
+# ============================================================
 
 @app.route("/login", methods=["POST"])
 def login():
 
-    # Supports either naming style in your HTML
     teacher_id = (
         request.form.get("teacher_id")
         or request.form.get("teacherId")
@@ -48,15 +51,16 @@ def login():
 
     password = request.form.get("password")
 
-    # Temporary credentials for prototype
+    # Temporary faculty login
     if teacher_id == "FAC-1001" and password == "admin123":
         return redirect(url_for("dashboard"))
 
     return "Invalid Teacher ID or Password", 401
 
-# ==============================
+
+# ============================================================
 # FACULTY DASHBOARD
-# ==============================
+# ============================================================
 
 @app.route("/dashboard")
 @app.route("/faculty-dashboard")
@@ -74,16 +78,19 @@ def dashboard():
     """
 
     cursor.execute(query)
-
     students = cursor.fetchall()
 
     cursor.close()
 
-    return render_template("faculty_dashboard.html")
+    return render_template(
+        "faculty_dashboard.html",
+        students=students
+    )
 
-# ==============================
+
+# ============================================================
 # STUDENT LOGIN
-# ==============================
+# ============================================================
 
 @app.route("/student_login", methods=["POST"])
 def student_login():
@@ -91,24 +98,41 @@ def student_login():
     roll_no = request.form.get("rollNumber")
     password = request.form.get("password")
 
-    # Temporary student credentials
-    if roll_no == "22CSE0147" and password == "student123":
-        return render_template("student_result.html")
+    cursor = db.cursor(dictionary=True)
 
-    return "Invalid Roll Number or Password", 401
+    query = """
+        SELECT
+            students.student_id,
+            students.roll_no,
+            students.name,
+            students.class
+        FROM students
+        JOIN student_accounts
+            ON students.student_id = student_accounts.student_id
+        WHERE students.roll_no = %s
+          AND student_accounts.password = %s
+    """
 
-@app.route("/student_result")
-def student_result_page():
-    return render_template("student_result.html")
+    cursor.execute(query, (roll_no, password))
+    student = cursor.fetchone()
+
+    cursor.close()
+
+    if not student:
+        return "Invalid Roll Number or Password", 401
+
+    # Login successful → open student's result page
+    return redirect(
+        url_for(
+            "student_result",
+            student_id=student["student_id"]
+        )
+    )
 
 
-@app.route("/student_profile")
-def student_profile():
-    return render_template("student_profile.html")
-
-# ==============================
-# STUDENT RESULT
-# ==============================
+# ============================================================
+# STUDENT RESULT PAGE
+# ============================================================
 
 @app.route("/student/<int:student_id>")
 def student_result(student_id):
@@ -117,6 +141,7 @@ def student_result(student_id):
 
     query = """
         SELECT
+            students.student_id,
             students.name,
             students.roll_no,
             students.class,
@@ -124,60 +149,301 @@ def student_result(student_id):
             results.marks,
             results.max_marks
         FROM students
-        JOIN results
+        LEFT JOIN results
             ON students.student_id = results.student_id
         WHERE students.student_id = %s
     """
 
     cursor.execute(query, (student_id,))
-
     results = cursor.fetchall()
 
     cursor.close()
 
-    # If student doesn't exist or has no results
     if not results:
-        return "Student or result not found", 404
+        return "Student not found", 404
 
-    # ==============================
-    # CALCULATE TOTAL
-    # ==============================
+    # Student information
+    student = {
+        "id": results[0]["student_id"],
+        "name": results[0]["name"],
+        "roll_no": results[0]["roll_no"],
+        "roll_number": results[0]["roll_no"],
+        "class": results[0]["class"]
+    }
 
+    # Create initials
+    name_parts = student["name"].split()
+
+    student["initials"] = "".join(
+        part[0].upper()
+        for part in name_parts[:2]
+    )
+
+    # Only keep actual result rows
+    valid_results = [
+        r for r in results
+        if r["subject"] is not None
+    ]
+
+    # Marks calculation
     total_marks = sum(
-        result["marks"] for result in results
+        r["marks"] for r in valid_results
     )
 
     max_marks = sum(
-        result["max_marks"] for result in results
+        r["max_marks"] for r in valid_results
     )
 
-    # ==============================
-    # CALCULATE PERCENTAGE
-    # ==============================
-
-    if max_marks > 0:
-        percentage = (total_marks / max_marks) * 100
-    else:
-        percentage = 0
-
-    percentage = round(percentage, 1)
-
-    # ==============================
-    # SEND DATA TO HTML
-    # ==============================
+    percentage = (
+        round((total_marks / max_marks) * 100, 1)
+        if max_marks > 0
+        else 0
+    )
 
     return render_template(
         "student_result.html",
-        results=results,
+        student=student,
+        results=valid_results,
         total_marks=total_marks,
         max_marks=max_marks,
-        percentage=percentage
+        percentage=percentage,
+        student_id=student_id
     )
 
 
-# ==============================
-# RUN APPLICATION
-# ==============================
+# ============================================================
+# STUDENT RESULT PAGE - COMPATIBILITY ENDPOINT
+# ============================================================
+# Your student_profile.html currently uses:
+# url_for('student_result_page')
+#
+# This keeps that link working.
+
+@app.route("/student-result/<int:student_id>")
+def student_result_page(student_id):
+
+    return redirect(
+        url_for(
+            "student_result",
+            student_id=student_id
+        )
+    )
+
+
+# ============================================================
+# STUDENT PROFILE PAGE
+# ============================================================
+
+@app.route("/student_profile/<int:student_id>")
+def student_profile(student_id):
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            student_id,
+            roll_no,
+            name,
+            class
+        FROM students
+        WHERE student_id = %s
+    """
+
+    cursor.execute(query, (student_id,))
+    student = cursor.fetchone()
+
+    cursor.close()
+
+    if not student:
+        return "Student not found", 404
+
+    # --------------------------------------------------------
+    # Prepare student data for student_profile.html
+    # --------------------------------------------------------
+
+    student["id"] = student["student_id"]
+
+    student["roll_number"] = student["roll_no"]
+
+    name_parts = student["name"].split()
+
+    student["initials"] = "".join(
+        part[0].upper()
+        for part in name_parts[:2]
+    )
+
+    student["program"] = (
+        "B.Tech Computer Science & Engineering"
+    )
+
+    student["batch"] = "2024–28"
+
+    student["status"] = "Active"
+
+    student["enrolled_since"] = "August 2024"
+
+
+    # --------------------------------------------------------
+    # Academic details
+    # --------------------------------------------------------
+
+    academic_fields = [
+
+        {
+            "label": "Roll Number",
+            "value": student["roll_no"],
+            "muted": False
+        },
+
+        {
+            "label": "Class",
+            "value": student["class"],
+            "muted": False
+        },
+
+        {
+            "label": "Program",
+            "value": student["program"],
+            "muted": False
+        },
+
+        {
+            "label": "Batch",
+            "value": student["batch"],
+            "muted": False
+        }
+
+    ]
+
+
+    # --------------------------------------------------------
+    # Personal details
+    # --------------------------------------------------------
+
+    personal_fields = [
+
+        {
+            "label": "Email",
+            "value": "Not provided",
+            "muted": True
+        },
+
+        {
+            "label": "Phone",
+            "value": "Not provided",
+            "muted": True
+        }
+
+    ]
+
+
+    # --------------------------------------------------------
+    # Guardian details
+    # --------------------------------------------------------
+
+    guardian_fields = [
+
+        {
+            "label": "Guardian Name",
+            "value": "Not provided",
+            "muted": True
+        },
+
+        {
+            "label": "Relation",
+            "value": "Not provided",
+            "muted": True
+        },
+
+        {
+            "label": "Contact Number",
+            "value": "Not provided",
+            "muted": True
+        }
+
+    ]
+
+
+    return render_template(
+        "student_profile.html",
+        student=student,
+        academic_fields=academic_fields,
+        personal_fields=personal_fields,
+        guardian_fields=guardian_fields
+    )
+
+
+# ============================================================
+# GUARDIAN UPDATE REQUEST
+# ============================================================
+
+@app.route("/api/guardian-update-request", methods=["POST"])
+def guardian_update_request():
+
+    data = request.get_json()
+
+    if not data:
+        return {
+            "error": "Invalid request"
+        }, 400
+
+    student_id = data.get("student_id")
+    field_name = data.get("field_name")
+    requested_value = data.get("requested_value")
+    note = data.get("note", "")
+
+    if not student_id or not field_name or not requested_value:
+        return {
+            "error": "Required fields are missing"
+        }, 400
+
+    cursor = db.cursor()
+
+    query = """
+        INSERT INTO guardian_update_requests
+        (
+            student_id,
+            field_name,
+            requested_value,
+            note
+        )
+        VALUES (%s, %s, %s, %s)
+    """
+
+    try:
+
+        cursor.execute(
+            query,
+            (
+                student_id,
+                field_name,
+                requested_value,
+                note
+            )
+        )
+
+        db.commit()
+
+        cursor.close()
+
+        return {
+            "message": "Request submitted successfully"
+        }, 200
+
+    except Exception as e:
+
+        db.rollback()
+
+        cursor.close()
+
+        return {
+            "error": str(e)
+        }, 500
+
+
+# ============================================================
+# RUN SERVER
+# ============================================================
 
 if __name__ == "__main__":
     app.run(debug=True)
