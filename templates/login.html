@@ -611,22 +611,23 @@
   }
  
   function handleSubmit(formId, submitBtnId, validateFn, role){
+
     const form = document.getElementById(formId);
     const btn = document.getElementById(submitBtnId);
+
     form.addEventListener('submit', function(e){
-      e.preventDefault();
-      if (!validateFn()) return;
- 
-      btn.classList.add('loading');
-      btn.disabled = true;
-      // Simulated auth call — replace with a real API request.
-      setTimeout(function(){
-        btn.classList.remove('loading');
-        btn.disabled = false;
-        alert('Signed in as ' + role + ' (demo only — connect this to your auth API).');
-      }, 900);
+
+        if (!validateFn()) {
+            e.preventDefault();
+            return;
+        }
+
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        // Let the form submit normally to Flask
     });
-  }
+}
  
   handleSubmit('studentForm', 'studentSubmit', validateStudent, 'student');
   handleSubmit('facultyForm', 'facultySubmit', validateFaculty, 'faculty');

@@ -180,8 +180,11 @@
       <div class="name" id="whoName">—</div>
       <div class="roll" id="whoRoll">—</div>
     </div>
-    <div class="avatar" id="whoAvatar">–</div>
-  </div>
+    <a href="{{ url_for('student_profile', student_id=student_id) }}"
+   class="avatar"
+   id="whoAvatar">
+    {{ student.initials }}
+</a>
 </header>
 
 <div class="wrap">
@@ -210,40 +213,14 @@
    Same shape as the dashboard's data — one semester per entry,
    each with its own subject list.
    ============================================================ */
-const resultData = {
-  name: "Aniket Pandey",
-  roll: "22CSE0147",
-  semesters: [
-    {
-      id: "sem1", label: "Semester 1", sgpa: 8.10,
-      subjects: [
-        { code: "CS101", name: "Programming Fundamentals", credits: 4, internal: 26, external: 60, total: 86, grade: "A" },
-        { code: "MA101", name: "Engineering Mathematics I", credits: 4, internal: 22, external: 52, total: 74, grade: "B+" },
-        { code: "PH101", name: "Engineering Physics", credits: 3, internal: 24, external: 55, total: 79, grade: "A" },
-        { code: "HS101", name: "Communication Skills", credits: 2, internal: 27, external: 58, total: 85, grade: "A" }
-      ]
-    },
-    {
-      id: "sem2", label: "Semester 2", sgpa: 8.35,
-      subjects: [
-        { code: "CS201", name: "Object Oriented Programming", credits: 4, internal: 27, external: 62, total: 89, grade: "A+" },
-        { code: "MA201", name: "Engineering Mathematics II", credits: 4, internal: 21, external: 50, total: 71, grade: "B+" },
-        { code: "CS202", name: "Digital Logic Design", credits: 3, internal: 25, external: 56, total: 81, grade: "A" },
-        { code: "HS201", name: "Environmental Science", credits: 2, internal: 28, external: 60, total: 88, grade: "A+" }
-      ]
-    },
-    {
-      id: "sem3", label: "Semester 3", sgpa: 8.71,
-      subjects: [
-        { code: "CS301", name: "Data Structures & Algorithms", credits: 4, internal: 28, external: 64, total: 92, grade: "A+" },
-        { code: "CS302", name: "Database Management Systems", credits: 4, internal: 25, external: 58, total: 83, grade: "A" },
-        { code: "CS303", name: "Operating Systems", credits: 3, internal: 22, external: 51, total: 73, grade: "B+" },
-        { code: "MA301", name: "Discrete Mathematics", credits: 3, internal: 18, external: 28, total: 46, grade: "F" },
-        { code: "HS301", name: "Technical Communication", credits: 2, internal: 27, external: 60, total: 87, grade: "A" }
-      ]
-    }
-  ]
-};
+return render_template(
+    "student_result.html",
+    student=results[0],
+    results=results,
+    total_marks=total_marks,
+    max_marks=max_marks,
+    percentage=percentage
+)
 
 /* ============================================================
    HELPERS

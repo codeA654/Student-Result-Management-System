@@ -82,13 +82,21 @@
   .who-id .name{font-size:13.5px; font-weight:500; color:#fff;}
   .who-id .roll{font-size:11px; font-family:'JetBrains Mono',monospace; color:#9C9788;}
   .avatar{
-    width:34px;height:34px;border-radius:50%;
+    width:34px;
+    height:34px;
+    border-radius:50%;
     background:var(--gold-soft);
     color:var(--navy-deep);
-    display:flex;align-items:center;justify-content:center;
-    font-weight:600;font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+    font-size:13px;
     flex-shrink:0;
-  }
+
+    text-decoration:none;
+    cursor:pointer;
+}
 
   .wrap{max-width:1080px; margin:0 auto; padding:32px 28px 60px;}
 
@@ -309,15 +317,15 @@
   </div>
  <nav class="primary-nav" aria-label="Primary">
 
-    <a href="{{ url_for('student_result_page') }}"
-       class="{% if request.endpoint == 'student_result_page' %}active{% endif %}">
-        Results
-    </a>
+    <a href="{{ url_for('student_result', student_id=student.id) }}"
+   class="{% if request.endpoint == 'student_result' %}active{% endif %}">
+    Results
+</a>
 
-    <a href="{{ url_for('student_profile') }}"
-       class="{% if request.endpoint == 'student_profile' %}active{% endif %}">
-        Profile
-    </a>
+    <a href="{{ url_for('student_profile', student_id=student.id) }}"
+   class="{% if request.endpoint == 'student_profile' %}active{% endif %}">
+    Profile
+</a>
 
 </nav>
   <div class="who">
@@ -325,8 +333,9 @@
       <div class="name">{{ student.name }}</div>
       <div class="roll">{{ student.roll_number }}</div>
     </div>
-    <div class="avatar">{{ student.initials }}</div>
-  </div>
+    <a href="{{ url_for('student_result', student_id=student.id) }}" class="avatar">
+    {{ student.initials }}
+</a>
 </header>
 
 <div class="wrap">
@@ -449,7 +458,7 @@
    logic left is the "Request an update" form, which POSTs to a
    real backend endpoint instead of showing a demo alert().
    ============================================================ */
-const STUDENT_ID = {{ student.id }};
+const STUDENT_ID = Number("{{ student.id }}");
 
 const overlay = document.getElementById('updateModalOverlay');
 const form = document.getElementById('updateRequestForm');
