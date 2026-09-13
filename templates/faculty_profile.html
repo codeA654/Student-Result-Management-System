@@ -511,13 +511,14 @@ nav.primary-nav a:hover{
   <div class="who">
 
     <div class="who-id">
-      <div class="name" id="whoName">—</div>
-      <div class="dept" id="whoDept">—</div>
+      <div class="name">{{ faculty.name }}</div>
+      <div class="dept">{{ faculty.department }}</div>
     </div>
 
-    <!-- CLICKABLE FACULTY INITIALS -->
-    <a href="#" class="avatar" id="whoAvatar" aria-label="Open profile">
-      –
+    <!-- Clickable faculty initials: links back to this same profile,
+         same behavior the static page's "#" placeholder implied -->
+    <a href="{{ url_for('faculty_profile', faculty_id=faculty.id) }}" class="avatar" aria-label="Open profile">
+      {{ faculty.initials }}
     </a>
 
   </div>
@@ -539,23 +540,23 @@ nav.primary-nav a:hover{
 
   <div class="id-card">
 
-    <div class="id-avatar" id="idAvatar">–</div>
+    <div class="id-avatar">{{ faculty.initials }}</div>
 
     <div class="id-info">
 
-      <div class="name" id="idName">—</div>
+      <div class="name">{{ faculty.name }}</div>
 
-      <div class="role" id="idRole">—</div>
+      <div class="role">{{ faculty.designation }} · {{ faculty.employee_id }}</div>
 
-      <div class="dept" id="idDept">—</div>
+      <div class="dept">{{ faculty.department }}</div>
 
     </div>
 
     <div class="id-status">
 
-      <span class="chip">Active</span>
+      <span class="chip">{{ faculty.status }}</span>
 
-      <div class="since" id="idSince">—</div>
+      <div class="since">Joined {{ faculty.joined_since }}</div>
 
     </div>
 
@@ -579,7 +580,14 @@ nav.primary-nav a:hover{
 
       </div>
 
-      <div class="field-list" id="professionalFields"></div>
+      <div class="field-list">
+        {% for f in professional_fields %}
+        <div class="field-row">
+          <span class="field-label">{{ f.label.upper() }}</span>
+          <span class="field-value {{ 'muted' if f.muted else '' }}">{{ f.value }}</span>
+        </div>
+        {% endfor %}
+      </div>
 
     </div>
 
@@ -599,7 +607,14 @@ nav.primary-nav a:hover{
 
       </div>
 
-      <div class="field-list" id="contactFields"></div>
+      <div class="field-list">
+        {% for f in contact_fields %}
+        <div class="field-row">
+          <span class="field-label">{{ f.label.upper() }}</span>
+          <span class="field-value {{ 'muted' if f.muted else '' }}">{{ f.value }}</span>
+        </div>
+        {% endfor %}
+      </div>
 
       <div class="note-box">
 
@@ -632,296 +647,35 @@ nav.primary-nav a:hover{
 
     </div>
 
-    <div id="courseList"></div>
+    <div>
+      {% for c in courses %}
+      <div class="course-row">
+        <div>
+          <div class="code">{{ c.code }} · {{ c.section }}</div>
+          <div class="name">{{ c.name }}</div>
+          <div class="meta">{{ c.student_count }} students</div>
+        </div>
+        <span class="status-chip {{ c.status }}">{{ c.status_label }}</span>
+      </div>
+      {% else %}
+      <div class="course-row"><div class="meta">No courses assigned this term.</div></div>
+      {% endfor %}
+    </div>
 
   </div>
 
 </div>
 
-
-<script>
-
-/* ============================================================
-   FACULTY PROFILE DATA
-   ============================================================ */
-
-const profileData = {
-
-  name: "Dr. Meera Kapoor",
-
-  designation: "Associate Professor",
-
-  department: "Computer Science & Engineering",
-
-  employeeId: "FAC-2018-042",
-
-  joinedSince: "July 2018",
-
-  professional: [
-
-    {
-      label: "Employee ID",
-      value: "FAC-2018-042"
-    },
-
-    {
-      label: "Designation",
-      value: "Associate Professor"
-    },
-
-    {
-      label: "Department",
-      value: "Computer Science & Engineering"
-    },
-
-    {
-      label: "Highest qualification",
-      value: "Ph.D. in Computer Science"
-    },
-
-    {
-      label: "Specialization",
-      value: "Data Structures & Algorithms"
-    },
-
-    {
-      label: "Employment type",
-      value: "Full-time",
-      muted: true
-    }
-
-  ],
-
-  contact: [
-
-    {
-      label: "College email",
-      value: "meera.kapoor@college.edu"
-    },
-
-    {
-      label: "Phone",
-      value: "+91 98XXX XX042"
-    },
-
-    {
-      label: "Office",
-      value: "CSE Block, Room 214"
-    },
-
-    {
-      label: "Office hours",
-      value: "Mon–Thu, 2:00–4:00 PM"
-    },
-
-    {
-      label: "Alternate email",
-      value: "—",
-      muted: true
-    }
-
-  ],
-
-  courses: [
-
-    {
-      code: "CS301",
-      name: "Data Structures & Algorithms",
-      section: "Section A",
-      students: 6,
-      status: "draft"
-    },
-
-    {
-      code: "CS305",
-      name: "Data Structures Lab",
-      section: "Section A",
-      students: 6,
-      status: "submitted"
-    },
-
-    {
-      code: "CS210",
-      name: "Digital Logic Design",
-      section: "Section B",
-      students: 3,
-      status: "locked"
-    }
-
-  ]
-
-};
-
-
-/* ============================================================
-   INITIALS
-   ============================================================ */
-
-function initials(name){
-
-  return name
-    .replace('Dr. ', '')
-    .split(' ')
-    .map(n => n[0])
-    .slice(0,2)
-    .join('');
-
-}
-
-
-/* ============================================================
-   TOPBAR
-   ============================================================ */
-
-function renderTopbar(data){
-
-  document.getElementById('whoName').textContent =
-    data.name;
-
-  document.getElementById('whoDept').textContent =
-    data.department;
-
-  document.getElementById('whoAvatar').textContent =
-    initials(data.name);
-
-}
-
-
-/* ============================================================
-   ID CARD
-   ============================================================ */
-
-function renderIdCard(data){
-
-  document.getElementById('idAvatar').textContent =
-    initials(data.name);
-
-  document.getElementById('idName').textContent =
-    data.name;
-
-  document.getElementById('idRole').textContent =
-    `${data.designation} · ${data.employeeId}`;
-
-  document.getElementById('idDept').textContent =
-    data.department;
-
-  document.getElementById('idSince').textContent =
-    `Joined ${data.joinedSince}`;
-
-}
-
-
-/* ============================================================
-   FIELD LIST
-   ============================================================ */
-
-function renderFieldList(containerId, fields){
-
-  document.getElementById(containerId).innerHTML =
-    fields.map(f => `
-
-      <div class="field-row">
-
-        <span class="field-label">
-          ${f.label.toUpperCase()}
-        </span>
-
-        <span class="field-value ${f.muted ? 'muted' : ''}">
-          ${f.value}
-        </span>
-
-      </div>
-
-    `).join('');
-
-}
-
-
-/* ============================================================
-   STATUS
-   ============================================================ */
-
-function statusLabel(status){
-
-  return {
-    draft: "Draft",
-    submitted: "Submitted",
-    locked: "Locked & published"
-  }[status] || status;
-
-}
-
-
-/* ============================================================
-   COURSES
-   ============================================================ */
-
-function renderCourses(courses){
-
-  document.getElementById('courseList').innerHTML =
-    courses.map(c => `
-
-      <div class="course-row">
-
-        <div>
-
-          <div class="code">
-            ${c.code} · ${c.section}
-          </div>
-
-          <div class="name">
-            ${c.name}
-          </div>
-
-          <div class="meta">
-            ${c.students} students
-          </div>
-
-        </div>
-
-        <span class="status-chip ${c.status}">
-          ${statusLabel(c.status)}
-        </span>
-
-      </div>
-
-    `).join('');
-
-}
-
-
-/* ============================================================
-   INITIALIZE
-   ============================================================ */
-
-function init(){
-
-  renderTopbar(profileData);
-
-  renderIdCard(profileData);
-
-  renderFieldList(
-    'professionalFields',
-    profileData.professional
-  );
-
-  renderFieldList(
-    'contactFields',
-    profileData.contact
-  );
-
-  renderCourses(profileData.courses);
-
-}
-
-
-/* ============================================================
-   START
-   ============================================================ */
-
-init();
-
-</script>
+<!--
+  ============================================================
+  No JS left to run. The static page's initials(), renderTopbar(),
+  renderIdCard(), renderFieldList(), statusLabel(), and renderCourses()
+  are all gone — every value above is rendered server-side by Flask/
+  Jinja2 from the `faculty` and `faculty_courses` tables (see app.py's
+  faculty_profile() route and get_faculty_initials()), so there's
+  nothing left for the browser to compute.
+  ============================================================
+-->
 
 </body>
 </html>
