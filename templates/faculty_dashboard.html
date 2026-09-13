@@ -102,6 +102,7 @@
   .tag{font-size:10.5px; font-family:'JetBrains Mono',monospace; padding:2px 7px; border-radius:999px;}
   .tag.risk-tag{background:var(--warn-bg); color:var(--warn);}
   .tag.strong-tag{background:var(--good-bg); color:var(--good);}
+  .tag.ontrack-tag{background:var(--mid-bg); color:var(--mid);}
 
   /* ---------- Trend table ---------- */
   table.trend{width:100%; border-collapse:collapse;}
@@ -123,22 +124,12 @@
   .subj-chip{font-size:11px; font-family:'JetBrains Mono',monospace; padding:3px 8px; border-radius:999px; white-space:nowrap;}
   .subj-chip.up{background:var(--good-bg); color:var(--good);}
   .subj-chip.down{background:var(--warn-bg); color:var(--warn);}
+  .no-chip{color:var(--ink-soft); font-size:12px;}
 
   .overall-badge{font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; font-family:'JetBrains Mono',monospace;}
   .overall-badge.improving{background:var(--good-bg); color:var(--good);}
   .overall-badge.declining{background:var(--warn-bg); color:var(--warn);}
   .overall-badge.steady{background:var(--mid-bg); color:var(--mid);}
-
-  /* ---------- Recommendation cards ---------- */
-  .rec-list{padding:8px 22px 20px;}
-  .rec-card{border-bottom:1px solid var(--line); padding:16px 0;}
-  .rec-card:last-child{border-bottom:none;}
-  .rec-top{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
-  .rec-top .rec-name{font-weight:500; font-size:14px;}
-  .rec-top .rec-roll{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-left:6px;}
-  .rec-note{font-size:13px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
-  .rec-focus{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;}
-  .focus-chip{font-size:11px; font-family:'JetBrains Mono',monospace; padding:3px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent);}
 
   .empty-state{padding:36px 22px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
 
@@ -163,10 +154,10 @@
   </nav>
   <div class="who">
     <div class="who-id">
-      <div class="name" id="whoName">—</div>
-      <div class="dept" id="whoDept">—</div>
+      <div class="name">{{ teacher.name }}</div>
+      <div class="dept">{{ teacher.department }}</div>
     </div>
-    <div class="avatar" id="whoAvatar">–</div>
+    <div class="avatar">{{ teacher_initial }}</div>
   </div>
 </header>
 
@@ -175,13 +166,27 @@
   <div class="page-head">
     <div>
       <h1>Performance analytics</h1>
-      <p id="examLine">&nbsp;</p>
+      <p>{{ exam_line }}</p>
     </div>
-    <select class="exam-select" id="examSelect"></select>
+    <select class="exam-select" id="examSelect">
+      {% for e in exams %}
+      <option value="{{ e.id }}" {{ 'selected' if e.is_current else '' }}>
+        {{ e.label }}{{ ' (current)' if e.is_current else '' }}
+      </option>
+      {% endfor %}
+    </select>
   </div>
 
   <!-- Overview stats -->
-  <div class="stats" id="statsRow"></div>
+  <div class="stats">
+    {% for s in stats %}
+    <div class="stat-card {{ s.css_class }}">
+      <div class="label">{{ s.label }}</div>
+      <div class="value">{{ s.value }}</div>
+      <div class="sub">{{ s.sub }}</div>
+    </div>
+    {% endfor %}
+  </div>
 
   <!-- Subject-level insights -->
   <div class="panel">
@@ -191,7 +196,26 @@
         <div class="desc">Class average per subject &middot; red = needs attention, green = performing well</div>
       </div>
     </div>
-    <div class="subject-grid" id="subjectGrid"></div>
+    <div class="subject-grid">
+      {% for subj in subject_grid %}
+      <div class="subject-card {{ subj.css_class }}">
+        <div class="subj-name">{{ subj.name }}</div>
+        <div class="subj-avg">{{ subj.avg }}</div>
+        <div class="subj-meta">Class average</div>
+        <div class="tag-row">
+          {% if subj.struggling_count > 0 %}
+          <span class="tag risk-tag">{{ subj.struggling_count }} struggling</span>
+          {% endif %}
+          {% if subj.excelling_count > 0 %}
+          <span class="tag strong-tag">{{ subj.excelling_count }} excelling</span>
+          {% endif %}
+          {% if subj.struggling_count == 0 and subj.excelling_count == 0 %}
+          <span class="tag ontrack-tag">On track</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 
   <!-- Student trend table -->
@@ -220,246 +244,86 @@
           <th>Overall</th>
         </tr>
       </thead>
-      <tbody id="trendBody"></tbody>
+      <tbody id="trendBody">
+        {% for t in trend_rows %}
+        <tr data-overall="{{ t.overall }}">
+          <td class="name-cell">{{ t.name }}<span class="roll">{{ t.roll }}</span></td>
+          <td class="numeric">{{ '%.1f'|format(t.prev_avg) if t.prev_avg is not none else '—' }}</td>
+          <td class="numeric">{{ '%.1f'|format(t.curr_avg) }}</td>
+          <td class="numeric">
+            <span class="delta {{ t.change_class }}">{{ t.arrow }} {{ '%.1f'|format(t.change_abs) }}</span>
+          </td>
+          <td>
+            <div class="subj-chip-list">
+              {% if t.improved %}
+                {% for i in t.improved %}
+                <span class="subj-chip up">{{ i.subject }} +{{ i.delta|round|int }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="no-chip">—</span>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            <div class="subj-chip-list">
+              {% if t.dropped %}
+                {% for d in t.dropped %}
+                <span class="subj-chip down">{{ d.subject }} {{ d.delta|round|int }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="no-chip">—</span>
+              {% endif %}
+            </div>
+          </td>
+          <td><span class="overall-badge {{ t.overall }}">{{ t.overall }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7"><div class="empty-state">No students recorded for this class yet.</div></td></tr>
+        {% endfor %}
+      </tbody>
     </table>
+    <div class="empty-state" id="filterEmptyState" style="display:none;">No students match this filter.</div>
   </div>
+
+</div>
 
 <script>
 /* ============================================================
-   DATA LAYER — SAMPLE DATA
-   No dataset was provided, so this uses illustrative exam scores.
-   Replace `examData` with your real records, keeping this shape:
-   { subjects: [...], exams: [{id,label},...],
-     students: [{ roll, name, scores: { examId: { subject: mark, ... } } }] }
-   Then everything below (stats, insights, trends, recommendations)
-   recalculates automatically — no other code needs to change.
+   All stats, subject insights, and trend rows above are now
+   rendered server-side by Flask/Jinja2 from MySQL data (see
+   app.py: avg_of / compute_student_trend / compute_subject_class_stats),
+   replacing the static page's hardcoded `examData` object and its
+   renderStats / renderSubjectGrid / renderTrendTable functions.
+
+   The only client-side logic left is:
+   1. The improving/declining/steady tab filter — it just shows/hides
+      the already-rendered <tr data-overall="..."> rows, no re-render.
+   2. The exam <select> — switching it reloads the page with
+      ?exam=<id>, and the backend recomputes "current vs previous"
+      from that (see the /analytics route).
    ============================================================ */
-const examData = {
-  subjects: ["Data Structures", "Database Systems", "Operating Systems", "Mathematics", "Communication"],
-  exams: [
-    { id: "midterm1", label: "Midterm 1" },
-    { id: "midterm2", label: "Midterm 2" }
-  ],
-  students: [
-    { roll: "22CSE0101", name: "Ritika Sharma", scores: {
-      midterm1: { "Data Structures": 78, "Database Systems": 82, "Operating Systems": 70, "Mathematics": 65, "Communication": 88 },
-      midterm2: { "Data Structures": 85, "Database Systems": 80, "Operating Systems": 74, "Mathematics": 60, "Communication": 90 }
-    }},
-    { roll: "22CSE0102", name: "Aman Verma", scores: {
-      midterm1: { "Data Structures": 55, "Database Systems": 60, "Operating Systems": 58, "Mathematics": 72, "Communication": 65 },
-      midterm2: { "Data Structures": 48, "Database Systems": 52, "Operating Systems": 50, "Mathematics": 75, "Communication": 63 }
-    }},
-    { roll: "22CSE0103", name: "Priya Nair", scores: {
-      midterm1: { "Data Structures": 90, "Database Systems": 88, "Operating Systems": 85, "Mathematics": 91, "Communication": 82 },
-      midterm2: { "Data Structures": 92, "Database Systems": 90, "Operating Systems": 89, "Mathematics": 93, "Communication": 84 }
-    }},
-    { roll: "22CSE0104", name: "Karan Malhotra", scores: {
-      midterm1: { "Data Structures": 40, "Database Systems": 45, "Operating Systems": 38, "Mathematics": 42, "Communication": 55 },
-      midterm2: { "Data Structures": 35, "Database Systems": 40, "Operating Systems": 30, "Mathematics": 38, "Communication": 50 }
-    }},
-    { roll: "22CSE0105", name: "Sneha Iyer", scores: {
-      midterm1: { "Data Structures": 70, "Database Systems": 68, "Operating Systems": 72, "Mathematics": 66, "Communication": 75 },
-      midterm2: { "Data Structures": 71, "Database Systems": 69, "Operating Systems": 70, "Mathematics": 68, "Communication": 74 }
-    }},
-    { roll: "22CSE0147", name: "Aniket Pandey", scores: {
-      midterm1: { "Data Structures": 82, "Database Systems": 76, "Operating Systems": 60, "Mathematics": 70, "Communication": 80 },
-      midterm2: { "Data Structures": 88, "Database Systems": 79, "Operating Systems": 55, "Mathematics": 74, "Communication": 83 }
-    }}
-  ]
-};
+document.querySelectorAll('#trendFilterTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#trendFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
 
-const CURRENT_EXAM = "midterm2";
-const PREVIOUS_EXAM = "midterm1";
-const IMPROVE_THRESHOLD = 3;   // points, to call a subject "improved"
-const DROP_THRESHOLD = 3;      // points, to call a subject "dropped"
-const RISK_AVG = 55;           // class subject average below this = needs attention
-const STRONG_AVG = 80;         // class subject average above this = performing well
-
-let activeFilter = "all";
-
-/* ============================================================
-   COMPUTATION HELPERS
-   ============================================================ */
-function avgOf(scoreObj){
-  const vals = Object.values(scoreObj);
-  return vals.reduce((a,b) => a+b, 0) / vals.length;
-}
-
-function studentTrend(student){
-  const prev = student.scores[PREVIOUS_EXAM];
-  const curr = student.scores[CURRENT_EXAM];
-  const prevAvg = avgOf(prev);
-  const currAvg = avgOf(curr);
-  const change = currAvg - prevAvg;
-
-  const improved = [], dropped = [];
-  examData.subjects.forEach(subj => {
-    const d = curr[subj] - prev[subj];
-    if (d >= IMPROVE_THRESHOLD) improved.push({ subject: subj, delta: d });
-    else if (d <= -DROP_THRESHOLD) dropped.push({ subject: subj, delta: d });
-  });
-
-  let overall = "steady";
-  if (change >= IMPROVE_THRESHOLD) overall = "improving";
-  else if (change <= -DROP_THRESHOLD) overall = "declining";
-
-  return { prevAvg, currAvg, change, improved, dropped, overall };
-}
-
-function subjectClassStats(subject){
-  const currentScores = examData.students.map(s => s.scores[CURRENT_EXAM][subject]);
-  const avg = currentScores.reduce((a,b)=>a+b,0) / currentScores.length;
-  const struggling = examData.students
-    .filter(s => s.scores[CURRENT_EXAM][subject] < RISK_AVG)
-    .map(s => s.name);
-  const excelling = examData.students
-    .filter(s => s.scores[CURRENT_EXAM][subject] >= STRONG_AVG)
-    .map(s => s.name);
-  return { avg, struggling, excelling };
-}
-
-/* ============================================================
-   RENDER: header + exam selector
-   ============================================================ */
-function renderHeader(){
-  document.getElementById('whoName').textContent = "Mrs. Sangeeta";
-  document.getElementById('whoDept').textContent = "Computer Science & Engineering";
-  document.getElementById('whoAvatar').textContent = "S";
-  document.getElementById('examLine').textContent =
-    `Comparing ${examData.exams.find(e=>e.id===CURRENT_EXAM).label} against ${examData.exams.find(e=>e.id===PREVIOUS_EXAM).label} · CSE-2-A1`;
-
-  const select = document.getElementById('examSelect');
-  select.innerHTML = examData.exams.map(e =>
-    `<option value="${e.id}" ${e.id===CURRENT_EXAM ? 'selected':''}>${e.label}${e.id===CURRENT_EXAM ? ' (current)':''}</option>`
-  ).join('');
-}
-
-/* ============================================================
-   RENDER: overview stats
-   ============================================================ */
-function renderStats(){
-  const trends = examData.students.map(studentTrend);
-  const improvingCount = trends.filter(t => t.overall === "improving").length;
-  const decliningCount = trends.filter(t => t.overall === "declining").length;
-  const classAvgCurrent = (trends.reduce((a,t)=>a+t.currAvg,0) / trends.length).toFixed(1);
-  const classAvgChange = (trends.reduce((a,t)=>a+t.change,0) / trends.length);
-
-  document.getElementById('statsRow').innerHTML = `
-    <div class="stat-card accent">
-      <div class="label">Class average (current)</div>
-      <div class="value">${classAvgCurrent}</div>
-      <div class="sub">${classAvgChange >= 0 ? '+' : ''}${classAvgChange.toFixed(1)} vs previous exam</div>
-    </div>
-    <div class="stat-card good">
-      <div class="label">Students improving</div>
-      <div class="value">${improvingCount}</div>
-      <div class="sub">of ${trends.length} students</div>
-    </div>
-    <div class="stat-card warn">
-      <div class="label">Students declining</div>
-      <div class="value">${decliningCount}</div>
-      <div class="sub">Needs check-in</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Subjects tracked</div>
-      <div class="value">${examData.subjects.length}</div>
-      <div class="sub">Across this course</div>
-    </div>
-  `;
-}
-
-/* ============================================================
-   RENDER: subject-level insights
-   ============================================================ */
-function renderSubjectGrid(){
-  const grid = document.getElementById('subjectGrid');
-  grid.innerHTML = examData.subjects.map(subj => {
-    const stats = subjectClassStats(subj);
-    const cls = stats.avg < RISK_AVG ? "risk" : (stats.avg >= STRONG_AVG ? "strong" : "");
-    return `
-      <div class="subject-card ${cls}">
-        <div class="subj-name">${subj}</div>
-        <div class="subj-avg">${stats.avg.toFixed(1)}</div>
-        <div class="subj-meta">Class average</div>
-        <div class="tag-row">
-          ${stats.struggling.length ? `<span class="tag risk-tag">${stats.struggling.length} struggling</span>` : ''}
-          ${stats.excelling.length ? `<span class="tag strong-tag">${stats.excelling.length} excelling</span>` : ''}
-          ${(!stats.struggling.length && !stats.excelling.length) ? `<span class="tag" style="background:var(--mid-bg); color:var(--mid);">On track</span>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-/* ============================================================
-   RENDER: student trend table
-   ============================================================ */
-function renderTrendTable(){
-  const body = document.getElementById('trendBody');
-  const rows = examData.students
-    .map(student => ({ student, trend: studentTrend(student) }))
-    .filter(({trend}) => activeFilter === "all" || trend.overall === activeFilter);
-
-  if (!rows.length){
-    body.innerHTML = `<tr><td colspan="7"><div class="empty-state">No students match this filter.</div></td></tr>`;
-    return;
-  }
-
-  body.innerHTML = rows.map(({student, trend}) => {
-    const changeClass = trend.change > 0.4 ? "up" : (trend.change < -0.4 ? "down" : "flat");
-    const arrow = changeClass === "up" ? "▲" : (changeClass === "down" ? "▼" : "•");
-    return `
-      <tr>
-        <td class="name-cell">${student.name}<span class="roll">${student.roll}</span></td>
-        <td class="numeric">${trend.prevAvg.toFixed(1)}</td>
-        <td class="numeric">${trend.currAvg.toFixed(1)}</td>
-        <td class="numeric"><span class="delta ${changeClass}">${arrow} ${Math.abs(trend.change).toFixed(1)}</span></td>
-        <td>
-          <div class="subj-chip-list">
-            ${trend.improved.length ? trend.improved.map(i => `<span class="subj-chip up">${i.subject} +${i.delta}</span>`).join('') : '<span style="color:var(--ink-soft); font-size:12px;">—</span>'}
-          </div>
-        </td>
-        <td>
-          <div class="subj-chip-list">
-            ${trend.dropped.length ? trend.dropped.map(d => `<span class="subj-chip down">${d.subject} ${d.delta}</span>`).join('') : '<span style="color:var(--ink-soft); font-size:12px;">—</span>'}
-          </div>
-        </td>
-        <td><span class="overall-badge ${trend.overall}">${trend.overall}</span></td>
-      </tr>
-    `;
-  }).join('');
-}
-
-/* ============================================================
-   CONTROLLER
-   ============================================================ */
-function renderAll(){
-  renderStats();
-  renderSubjectGrid();
-  renderTrendTable();
-  renderRecommendations();
-}
-
-function init(){
-  renderHeader();
-  renderAll();
-
-  document.querySelectorAll('#trendFilterTabs .tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#trendFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeFilter = btn.dataset.filter;
-      renderTrendTable();
+    const rows = document.querySelectorAll('#trendBody tr[data-overall]');
+    let visibleCount = 0;
+    rows.forEach(row => {
+      const match = filter === 'all' || row.dataset.overall === filter;
+      row.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
     });
+    document.getElementById('filterEmptyState').style.display = (rows.length && visibleCount === 0) ? 'block' : 'none';
   });
+});
 
-  document.getElementById('examSelect').addEventListener('change', () => {
-    // In a real build, changing this would shift which two exams are compared.
-    // Left as a no-op here since the sample data only has two exams.
-  });
-}
-
-init();
+document.getElementById('examSelect').addEventListener('change', (e) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('exam', e.target.value);
+  window.location.href = url.toString();
+});
 </script>
 </body>
 </html>
