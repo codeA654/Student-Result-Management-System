@@ -1,5 +1,12 @@
-from flask import Flask, render_template, request, redirect, url_for
-import mysql.connector
+from importlib import import_module
+
+flask = import_module("flask")
+Flask = flask.Flask
+render_template = flask.render_template
+request = flask.request
+redirect = flask.redirect
+url_for = flask.url_for
+mysql_connector = import_module("mysql.connector")
 
 app = Flask(__name__)
 
@@ -8,7 +15,7 @@ app = Flask(__name__)
 # MYSQL DATABASE CONNECTION
 # ==============================
 
-db = mysql.connector.connect(
+db = mysql_connector.connect(
     host="localhost",
     user="root",
     password="ARYAn2005",
