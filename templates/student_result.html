@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
     <style>
 
         :root{
@@ -358,6 +360,111 @@
 
         .stat-card.accent .value{
             color:var(--navy);
+        }
+
+
+        /* ---------- Trend chart ---------- */
+
+        .trend-card{
+            max-width: 1000px;
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto 16px;
+
+            background:var(--panel);
+
+            border:1px solid var(--line);
+
+            border-radius:var(--radius);
+
+            padding:20px 22px;
+
+            margin-bottom:16px;
+        }
+
+        .trend-head{
+            display:flex;
+
+            align-items:flex-start;
+            justify-content:space-between;
+
+            gap:16px;
+
+            flex-wrap:wrap;
+
+            margin-bottom:16px;
+        }
+
+        .trend-title{
+            font-family:'Fraunces',serif;
+
+            font-size:17px;
+            font-weight:500;
+
+            margin:0 0 4px;
+        }
+
+        .trend-sub{
+            font-size:12.5px;
+            color:var(--ink-soft);
+
+            margin:0;
+        }
+
+        .trend-direction{
+            display:inline-flex;
+
+            align-items:center;
+
+            gap:6px;
+
+            padding:6px 12px;
+
+            border-radius:999px;
+
+            font-size:12px;
+
+            font-family:'JetBrains Mono',monospace;
+
+            font-weight:500;
+
+            white-space:nowrap;
+        }
+
+        .trend-direction.up{
+            background:var(--good-bg);
+            color:var(--good);
+        }
+
+        .trend-direction.down{
+            background:var(--warn-bg);
+            color:var(--warn);
+        }
+
+        .trend-direction.flat{
+            background:var(--accent-soft);
+            color:var(--navy);
+        }
+
+        .trend-direction.unknown{
+            background:#EFEDE7;
+            color:var(--ink-soft);
+        }
+
+        .trend-canvas-wrap{
+            position:relative;
+
+            height:260px;
+        }
+
+        .trend-empty{
+            padding:20px 0;
+
+            color:var(--ink-soft);
+
+            font-size:13px;
+
+            text-align:center;
         }
 
 
@@ -745,10 +852,6 @@
         </a>
 
         <a href="#">
-            Transcript
-        </a>
-
-        <a href="#">
             Grievances
         </a>
 
@@ -1116,6 +1219,30 @@
 
 
 
+
+    <!-- ---------- Performance trend ---------- -->
+
+    <div class="trend-card">
+
+        <div class="trend-head">
+
+            <div>
+                <h2 class="trend-title">Performance across the semester</h2>
+                <p class="trend-sub">Your overall percentage after each test, in order</p>
+            </div>
+
+            <span class="trend-direction unknown" id="trendDirection">
+                —
+            </span>
+
+        </div>
+
+        <div class="trend-canvas-wrap" id="trendCanvasWrap">
+            <canvas id="trendChart"></canvas>
+        </div>
+
+    </div>
+
 <script>
 
 /* ============================================================
@@ -1259,6 +1386,105 @@ function initDownloadButton() {
 
 
 /* ============================================================
+   PERFORMANCE TREND CHART
+   TREND comes straight from Flask — one point per test, in the
+   fixed UT1 -> MID1 -> UT2 -> MID2 -> PUT order. A null percentage
+   means that test hasn't been entered yet, so it's left as a gap
+   rather than plotted as zero.
+   ============================================================ */
+
+const TREND = {{ trend | tojson }};
+
+function renderTrendChart() {
+
+    const wrap = document.getElementById("trendCanvasWrap");
+    const directionEl = document.getElementById("trendDirection");
+
+    const known = TREND.filter(function(t) { return t.percentage !== null; });
+
+    if (known.length < 2) {
+        wrap.innerHTML =
+            '<div class="trend-empty">Not enough tests recorded yet to show a trend. Check back after the next test.</div>';
+        directionEl.textContent = "Not enough data";
+        directionEl.className = "trend-direction unknown";
+        return;
+    }
+
+    const first = known[0].percentage;
+    const last = known[known.length - 1].percentage;
+    const change = last - first;
+
+    if (Math.abs(change) < 2) {
+        directionEl.textContent = "Holding steady";
+        directionEl.className = "trend-direction flat";
+    } else if (change > 0) {
+        directionEl.textContent = "Trending up +" + change.toFixed(1) + "%";
+        directionEl.className = "trend-direction up";
+    } else {
+        directionEl.textContent = "Trending down " + change.toFixed(1) + "%";
+        directionEl.className = "trend-direction down";
+    }
+
+    const canvas = document.getElementById("trendChart");
+    const styles = getComputedStyle(document.documentElement);
+    const navy = styles.getPropertyValue("--navy").trim() || "#1E2A47";
+    const gold = styles.getPropertyValue("--gold").trim() || "#B08A4E";
+    const line = styles.getPropertyValue("--line").trim() || "#E3E0D8";
+    const inkSoft = styles.getPropertyValue("--ink-soft").trim() || "#5A5D66";
+
+    new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: TREND.map(function(t) { return t.code; }),
+            datasets: [{
+                label: "Overall percentage",
+                data: TREND.map(function(t) { return t.percentage; }),
+                spanGaps: true,
+                borderColor: navy,
+                backgroundColor: navy,
+                pointBackgroundColor: gold,
+                pointBorderColor: navy,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                borderWidth: 2.5,
+                tension: 0.25,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            const t = TREND[ctx.dataIndex];
+                            return t.percentage === null
+                                ? t.label + ": not entered yet"
+                                : t.label + ": " + t.percentage + "%";
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: { callback: function(v) { return v + "%"; }, color: inkSoft },
+                    grid: { color: line }
+                },
+                x: {
+                    ticks: { color: inkSoft },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+}
+
+
+/* ============================================================
    INITIALIZE
    ============================================================ */
 
@@ -1269,6 +1495,8 @@ function init() {
     initAccordion();
 
     initDownloadButton();
+
+    renderTrendChart();
 
 }
 

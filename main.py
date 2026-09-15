@@ -479,6 +479,18 @@ def student_result(student_id):
 
     percentage = round((total_marks / total_max) * 100, 1) if total_max else 0
 
+        # trend across the assessment cycle, for the performance chart
+    trend = []
+    for a in assessments:
+        code = a["code"]
+        test_total = sum(r["marks"][code] for r in results if code in r["marks"])
+        test_max = sum(assessment_max[code] for r in results if code in r["marks"])
+        trend.append({
+            "code": code,
+            "label": a["label"],
+            "percentage": round((test_total / test_max) * 100, 1) if test_max else None
+        })
+        
     cursor.close()
 
     return render_template(
@@ -489,6 +501,7 @@ def student_result(student_id):
         total_marks=total_marks,
         max_marks=total_max,
         percentage=percentage,
+        trend=trend,
         student_id=student_id
     )
 
