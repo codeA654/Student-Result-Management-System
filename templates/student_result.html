@@ -187,6 +187,37 @@
             cursor:pointer;
         }
 
+        .logout-link{
+            font-size:12.5px;
+            font-weight:500;
+
+            color:#C7C2B4;
+            text-decoration:none;
+
+            padding:7px 13px;
+
+            border:1px solid rgba(241,239,233,0.25);
+            border-radius:999px;
+
+            white-space:nowrap;
+
+            transition:
+                color .18s ease,
+                border-color .18s ease,
+                background .18s ease;
+        }
+
+        .logout-link:hover{
+            color:#fff;
+            border-color:rgba(241,239,233,0.45);
+            background:rgba(241,239,233,0.08);
+        }
+
+        .logout-link:focus-visible{
+            outline:2px solid var(--gold-soft);
+            outline-offset:2px;
+        }
+
 
         /* ---------- Main wrapper ---------- */
 
@@ -474,13 +505,20 @@
         }
 
         .sem-card.open .sem-body{
-            max-height:1000px;
+            max-height:2000px;
+        }
+
+        .table-scroll{
+            overflow-x:auto;
+            -webkit-overflow-scrolling:touch;
         }
 
         table.results{
             width:100%;
 
             border-collapse:collapse;
+
+            min-width:760px;
         }
 
         table.results th{
@@ -496,21 +534,39 @@
 
             color:var(--ink-soft);
 
-            padding:12px 22px;
+            padding:12px 18px;
 
             border-top:1px solid var(--line);
 
             border-bottom:1px solid var(--line);
 
             background:#FAF9F6;
+
+            white-space:nowrap;
+        }
+
+        table.results th .cap{
+            display:block;
+
+            font-size:9.5px;
+
+            letter-spacing:0;
+
+            text-transform:none;
+
+            color:var(--ink-soft);
+
+            margin-top:2px;
         }
 
         table.results td{
-            padding:13px 22px;
+            padding:13px 18px;
 
             font-size:13.5px;
 
             border-bottom:1px solid var(--line);
+
+            white-space:nowrap;
         }
 
         table.results tr:last-child td{
@@ -523,6 +579,26 @@
             font-size:12.5px;
 
             color:var(--ink-soft);
+
+            display:block;
+
+            margin-top:2px;
+        }
+
+        table.results td.subject-cell{
+            white-space:normal;
+        }
+
+        table.results td.not-held{
+            color:var(--ink-soft);
+
+            font-family:'JetBrains Mono',monospace;
+
+            font-size:12.5px;
+        }
+
+        table.results td.total-cell{
+            font-weight:600;
         }
 
         .grade-pill{
@@ -705,6 +781,10 @@
 
         </a>
 
+        <a href="{{ url_for('home') }}" class="logout-link">
+            Log out
+        </a>
+
     </div>
 
 </header>
@@ -776,11 +856,11 @@
             </div>
 
             <div class="value">
-                {{ total_marks }}/{{ max_marks }}
+                {{ total_marks|round(1) }}/{{ max_marks|round(0)|int }}
             </div>
 
             <div class="sub">
-                Marks obtained
+                Marks obtained across recorded tests
             </div>
 
         </div>
@@ -889,6 +969,8 @@
 
             <div class="sem-body">
 
+                <div class="table-scroll">
+
                 <table class="results">
 
                     <thead>
@@ -899,12 +981,17 @@
                                 Subject
                             </th>
 
-                            <th class="numeric">
-                                Marks
-                            </th>
+                            {% for a in assessments %}
 
                             <th class="numeric">
-                                Maximum
+                                {{ a.code }}
+                                <span class="cap">/{{ a.max_marks|round(0)|int }}</span>
+                            </th>
+
+                            {% endfor %}
+
+                            <th class="numeric">
+                                Total
                             </th>
 
                             <th class="numeric">
@@ -924,47 +1011,52 @@
 
                         {% for result in results %}
 
-                        {% set subject_percentage =
-                            (result.marks / result.max_marks * 100)
-                            if result.max_marks else 0
-                        %}
-
-
                         <tr>
 
+                            <td class="subject-cell">
+                                {{ result.name }}
+                                <span class="code">
+                                    {{ result.code }}
+                                </span>
+                            </td>
+
+
+                            {% for a in assessments %}
+
+                            <td class="numeric">
+                                {% if a.code in result.marks %}
+                                    {{ result.marks[a.code]|round(0)|int }}
+                                {% else %}
+                                    <span class="not-held">—</span>
+                                {% endif %}
+                            </td>
+
+                            {% endfor %}
+
+
+                            <td class="numeric total-cell">
+                                {{ result.total|round(0)|int }}/{{ result.max_total|round(0)|int }}
+                            </td>
+
+
+                            <td class="numeric">
+                                {{ "%.1f"|format(result.percentage) }}%
+                            </td>
+
+
                             <td>
-                                {{ result.subject }}
-                            </td>
 
-
-                            <td class="numeric">
-                                {{ result.marks }}
-                            </td>
-
-
-                            <td class="numeric">
-                                {{ result.max_marks }}
-                            </td>
-
-
-                            <td class="numeric">
-                                {{ "%.1f"|format(subject_percentage) }}%
-                            </td>
-
-
-                            <td>
-
-                                {% if subject_percentage >= 90 %}
+                                {% if result.percentage >= 90 %}
                                     {% set grade = "A+" %}
-                                {% elif subject_percentage >= 80 %}
+                                {% elif result.percentage >= 80 %}
                                     {% set grade = "A" %}
-                                {% elif subject_percentage >= 70 %}
+                                {% elif result.percentage >= 70 %}
                                     {% set grade = "B" %}
-                                {% elif subject_percentage >= 60 %}
+                                {% elif result.percentage >= 60 %}
                                     {% set grade = "C" %}
-                                {% elif subject_percentage >= 50 %}
+                                {% elif result.percentage >= 50 %}
                                     {% set grade = "D" %}
-                                {% elif subject_percentage >= 40 %}
+                                {% elif result.percentage >= 40 %}
                                     {% set grade = "E" %}
                                 {% else %}
                                     {% set grade = "F" %}
@@ -973,9 +1065,9 @@
 
                                 <span
                                     class="grade-pill
-                                    {% if subject_percentage >= 80 %}
+                                    {% if result.percentage >= 80 %}
                                         good
-                                    {% elif subject_percentage >= 40 %}
+                                    {% elif result.percentage >= 40 %}
                                         mid
                                     {% else %}
                                         fail
@@ -994,6 +1086,8 @@
                     </tbody>
 
                 </table>
+
+                </div>
 
             </div>
 

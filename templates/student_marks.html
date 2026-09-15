@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ student.name }} — Enter marks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1D22;
+    --ink-soft:#5A5D66;
+    --paper:#F1EFE9;
+    --panel:#FFFFFF;
+    --navy-deep:#241C10;
+    --gold:#B08A4E;
+    --gold-soft:#E9DCC3;
+    --line:#E3E0D8;
+    --line-strong:#C6C1B3;
+    --good:#4C7A4A;
+    --good-bg:#E7EEE3;
+    --warn:#A83B32;
+    --warn-bg:#F3E3E1;
+    --mid:#8A6A2E;
+    --mid-bg:#F1E7D2;
+    --accent:#8A6428;
+    --accent-soft:#F1E7D2;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{min-height:100vh; background:var(--paper); font-family:'Inter',sans-serif; color:var(--ink);}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:linear-gradient(180deg,#241C10,#3A2E17);
+    color:#F1EFE9;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px; position:sticky; top:0; z-index:30; gap:12px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-glyph{
+    width:30px;height:30px;border-radius:50%;
+    border:1.5px solid var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-size:14px; color:var(--gold-soft); flex-shrink:0;
+  }
+  .brand-name{font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.1em; text-transform:uppercase; color:#C7C2B4;}
+  .who{display:flex; align-items:center; gap:12px;}
+  .who-id{text-align:right; line-height:1.3;}
+  .who-id .name{font-size:13.5px; font-weight:500; color:#fff;}
+  .who-id .dept{font-size:11px; font-family:'JetBrains Mono',monospace; color:#B9A98A;}
+  .avatar{
+    width:34px;height:34px;border-radius:50%; background:var(--gold-soft); color:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center; font-weight:600;font-size:13px; flex-shrink:0;
+  }
+
+  .wrap{max-width:900px; margin:0 auto; padding:26px 28px 120px;}
+
+  .back-link{
+    display:inline-flex; align-items:center; gap:7px; margin-bottom:18px;
+    font-size:13px; color:var(--ink-soft); text-decoration:none;
+    border:1px solid var(--line-strong); background:var(--panel);
+    padding:7px 13px; border-radius:8px;
+  }
+  .back-link:hover{background:var(--accent-soft); color:var(--accent); border-color:var(--accent);}
+  .back-link:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  /* ---------- Student identity card ---------- */
+  .student-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; margin-bottom:18px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .student-avatar{
+    width:52px; height:52px; border-radius:50%; flex-shrink:0;
+    background:var(--gold-soft); color:var(--navy-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-size:19px; font-weight:500;
+  }
+  .student-id h1{font-family:'Fraunces',serif; font-weight:500; font-size:24px; margin:0 0 4px;}
+  .student-meta{font-size:12.5px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace;}
+  .student-stat{
+    margin-left:auto; text-align:right; padding-left:16px;
+  }
+  .student-stat .label{font-size:11px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace; letter-spacing:0.04em;}
+  .student-stat .value{font-family:'Fraunces',serif; font-size:22px; font-weight:500; margin-top:2px;}
+
+  /* ---------- Assessment picker ---------- */
+  .picker{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; margin-bottom:18px;
+  }
+  .picker-label{
+    font-size:11.5px; font-family:'JetBrains Mono',monospace; letter-spacing:0.04em;
+    color:var(--ink-soft); text-transform:uppercase; display:block; margin-bottom:10px;
+  }
+  .test-tabs{display:flex; gap:8px; flex-wrap:wrap;}
+  .test-tab{
+    border:1px solid var(--line-strong); background:#FBFAF8; color:var(--ink);
+    border-radius:8px; padding:9px 15px; cursor:pointer; text-align:left;
+    font-family:'Inter',sans-serif; font-size:13.5px; font-weight:500;
+    transition:background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .test-tab .cap{
+    display:block; font-size:10.5px; font-family:'JetBrains Mono',monospace;
+    color:var(--ink-soft); font-weight:400; margin-top:2px;
+  }
+  .test-tab:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .test-tab:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .test-tab[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .test-tab[aria-pressed="true"] .cap{color:var(--gold-soft);}
+  .test-tab .pending{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--gold); margin-left:6px; vertical-align:middle;
+  }
+
+  /* ---------- Marks panel ---------- */
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:18px; overflow:hidden;}
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:18px 22px; border-bottom:1px solid var(--line);
+  }
+  .panel-head h2{font-family:'Fraunces',serif; font-size:17px; font-weight:500; margin:0;}
+  .panel-head .desc{font-size:12.5px; color:var(--ink-soft); margin-top:3px;}
+
+  .subject-group-label{
+    padding:10px 22px; background:#FAF9F6;
+    border-bottom:1px solid var(--line); border-top:1px solid var(--line);
+    font-size:11px; font-family:'JetBrains Mono',monospace; letter-spacing:0.05em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .subject-group-label:first-of-type{border-top:none;}
+
+  .subject-row{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 22px; border-bottom:1px solid var(--line);
+  }
+  .subject-row:last-child{border-bottom:none;}
+  .subject-row.invalid{background:#FDF6F5;}
+  .subject-info{flex:1 1 auto; min-width:0;}
+  .subject-name{font-size:14px; font-weight:500;}
+  .subject-code{font-size:11.5px; font-family:'JetBrains Mono',monospace; color:var(--ink-soft); margin-top:2px;}
+  .subject-entry{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+
+  input.mark-input{
+    width:78px; text-align:right;
+    border:1px solid var(--line-strong); border-radius:8px; padding:10px 12px;
+    font-size:15px; font-family:'JetBrains Mono',monospace;
+    background:#FBFAF8; color:var(--ink); outline:none;
+    transition:border-color .16s ease, box-shadow .16s ease;
+  }
+  input.mark-input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:#fff;}
+  input.mark-input.invalid{border-color:var(--warn); background:#FDF6F5;}
+  input.mark-input.edited{border-color:var(--gold); background:#fff;}
+  input.mark-input::-webkit-outer-spin-button,
+  input.mark-input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  input.mark-input[type=number]{-moz-appearance:textfield;}
+  .out-of{font-size:12.5px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace; white-space:nowrap;}
+
+  .state-pill{
+    display:inline-block; min-width:74px; text-align:center;
+    padding:3px 9px; border-radius:999px;
+    font-size:10.5px; font-family:'JetBrains Mono',monospace; letter-spacing:0.03em; white-space:nowrap;
+  }
+  .state-pill.empty{background:#EFEDE7; color:var(--ink-soft);}
+  .state-pill.new{background:var(--accent-soft); color:var(--accent);}
+  .state-pill.update{background:var(--mid-bg); color:var(--mid);}
+  .state-pill.saved{background:var(--good-bg); color:var(--good);}
+
+  .cell-error{font-size:11px; color:var(--warn); margin-top:5px; font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:none; border-radius:8px; padding:11px 18px;
+    font-size:13.5px; font-weight:500; font-family:'Inter',sans-serif;
+    cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    transition:filter .18s ease, transform .12s ease, opacity .18s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{filter:brightness(1.1);}
+  .btn-ghost{background:transparent; color:var(--accent); border:1px solid var(--line-strong);}
+  .btn-ghost:hover{background:var(--accent-soft);}
+  .btn:disabled{opacity:0.45; cursor:not-allowed;}
+  .btn-sm{padding:8px 13px; font-size:12.5px;}
+
+  /* ---------- Sticky action bar ---------- */
+  .action-bar{
+    position:sticky; bottom:0; z-index:20;
+    background:var(--panel); border-top:1px solid var(--line);
+    padding:14px 22px; margin:0 -28px -120px; padding-bottom:calc(14px + env(safe-area-inset-bottom));
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    box-shadow:0 -10px 24px -20px rgba(20,15,8,0.5);
+  }
+  .action-status{font-size:12.5px; color:var(--ink-soft); display:flex; align-items:center; gap:8px;}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--line-strong); flex-shrink:0;}
+  .dot.dirty{background:var(--warn);}
+  .dot.clean{background:var(--good);}
+  .action-buttons{display:flex; gap:10px;}
+
+  /* ---------- Toasts ---------- */
+  .toast-stack{
+    position:fixed; bottom:86px; right:24px; z-index:60;
+    display:flex; flex-direction:column; gap:10px; max-width:340px;
+  }
+  .toast{
+    padding:13px 16px; border-radius:9px; font-size:13px; font-weight:500;
+    box-shadow:0 12px 28px -12px rgba(20,15,8,0.35);
+    animation:toast-in .22s ease;
+  }
+  @keyframes toast-in{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .toast.success{background:var(--good-bg); color:var(--good); border:1px solid #C9DEC3;}
+  .toast.error{background:var(--warn-bg); color:var(--warn); border:1px solid #E7C4BF;}
+  .toast.info{background:var(--accent-soft); color:var(--accent); border:1px solid #E3D3AE;}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:760px){
+    .topbar{padding:12px 16px;}
+    .who-id .dept{display:none;}
+    .wrap{padding:20px 14px 130px;}
+    .student-card{padding:16px; gap:12px;}
+    .student-id h1{font-size:20px;}
+    .student-stat{margin-left:0; padding-left:0; text-align:left; width:100%; border-top:1px solid var(--line); padding-top:12px;}
+    .picker{padding:14px;}
+    .test-tabs{display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));}
+    .test-tab{text-align:center;}
+    .panel-head, .subject-group-label, .subject-row{padding-left:14px; padding-right:14px;}
+    .subject-row{flex-wrap:wrap; gap:10px;}
+    .subject-info{flex:1 1 100%;}
+    .subject-entry{width:100%; justify-content:space-between;}
+    .action-bar{margin:0 -14px -130px; padding:12px 14px calc(12px + env(safe-area-inset-bottom));}
+    .action-buttons{width:100%;}
+    .action-buttons .btn{flex:1;}
+    .action-status{width:100%;}
+    .toast-stack{left:14px; right:14px; bottom:96px; max-width:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .btn, .test-tab, input.mark-input{transition:none;}
+    .toast{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-glyph">R</div>
+    <div class="brand-name">Records Office</div>
+  </div>
+  <div class="who">
+    <div class="who-id">
+      <div class="name">{{ faculty.name }}</div>
+      <div class="dept">{{ faculty.department }}</div>
+    </div>
+    <div class="avatar">{{ faculty.initials }}</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <a class="back-link" href="{{ url_for('dashboard', faculty_id=faculty.faculty_id) }}">← Back to my students</a>
+
+  <!-- Who these marks belong to. Nothing here is typed by the teacher. -->
+  <div class="student-card">
+    <div class="student-avatar">{{ student.initials }}</div>
+    <div class="student-id">
+      <h1>{{ student.name }}</h1>
+      <div class="student-meta">{{ student.roll_no }} · {{ student.branch }} · Semester {{ student.semester }}</div>
+    </div>
+    <div class="student-stat">
+      <div class="label">Recorded so far</div>
+      <div class="value" id="grandTotal">—</div>
+    </div>
+  </div>
+
+  <!-- Which test the marks being typed belong to -->
+  <div class="picker">
+    <span class="picker-label" id="testPickerLabel">Which test are you entering?</span>
+    <div class="test-tabs" id="testTabs" role="group" aria-labelledby="testPickerLabel"></div>
+  </div>
+
+  <!-- One row per subject, for the selected test -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 id="panelTitle">Marks</h2>
+        <div class="desc" id="panelDesc">Type a mark for each subject. Leave a subject blank if the test has not been held for it.</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="resetBtn">Reset edits</button>
+    </div>
+    <div id="subjectList"></div>
+  </div>
+
+  <div class="action-bar">
+    <div class="action-status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Nothing typed yet</span>
+    </div>
+    <div class="action-buttons">
+      <button class="btn btn-ghost" id="discardBtn">Discard</button>
+      <button class="btn btn-primary" id="saveBtn" disabled>Save marks</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   DATA — all injected by Flask, nothing hardcoded.
+
+   STUDENT     : {id, roll_no, name}
+   ASSESSMENTS : [{id, code, label, max_marks}]   from assessment_types
+   SUBJECTS    : [{id, code, name, kind}]         only this teacher's subjects
+   STORED      : {subject_id: {ASSESSMENT_CODE: number|null}}
+                 null means nothing is in assessment_marks yet.
+   ============================================================ */
+const STUDENT     = {{ student | tojson }};
+const ASSESSMENTS = {{ assessments | tojson }};
+const SUBJECTS    = {{ subjects | tojson }};
+const SAVE_URL = {{ url_for('save_student_marks', student_id=student.id) | tojson }};
+
+/* saved  = what the database holds (the baseline)
+   draft  = what is on screen right now
+   The difference between them is the whole change set. */
+const saved = {};
+const draft = {};
+SUBJECTS.forEach(s => {
+  const stored = ({{ stored | tojson }})[s.id] || {};
+  saved[s.id] = {};
+  draft[s.id] = {};
+  ASSESSMENTS.forEach(a => {
+    const v = stored[a.code] === undefined ? null : stored[a.code];
+    saved[s.id][a.code] = v;
+    draft[s.id][a.code] = v === null ? "" : v;
+  });
+});
+
+let activeCode = ASSESSMENTS.length ? ASSESSMENTS[0].code : null;
+const activeAssessment = () => ASSESSMENTS.find(a => a.code === activeCode);
+
+/* ============================================================
+   SANITISE + VALIDATE
+   Whole numbers only, 0 to that test's maximum. The server
+   checks the same rules again — this is only for fast feedback.
+   ============================================================ */
+function sanitize(raw){
+  return String(raw ?? "").replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+}
+function isBlank(v){ return v === "" || v === null || v === undefined; }
+
+function validate(value, max){
+  if (isBlank(value)) return null;              // blank = not held yet
+  const n = Number(value);
+  if (!Number.isInteger(n)) return "Whole numbers only";
+  if (n < 0) return "Minimum 0";
+  if (n > max) return `Maximum ${max}`;
+  return null;
+}
+
+/* New entry vs update is decided per cell by comparing against the baseline. */
+function cellState(subjectId, code){
+  const stored  = saved[subjectId][code];
+  const current = draft[subjectId][code];
+  if (isBlank(current)) return stored === null ? "empty" : "saved";
+  if (stored === null) return "new";
+  return Number(current) !== Number(stored) ? "update" : "saved";
+}
+
+function changedSubjects(){
+  return SUBJECTS.filter(s => ["new", "update"].includes(cellState(s.id, activeCode)));
+}
+function invalidSubjects(){
+  const max = activeAssessment().max_marks;
+  return SUBJECTS.filter(s => validate(draft[s.id][activeCode], max));
+}
+function pendingIn(code){
+  return SUBJECTS.some(s => ["new", "update"].includes(cellState(s.id, code)));
+}
+
+/* ============================================================
+   TOASTS
+   ============================================================ */
+function showToast(message, type = "info", duration = 3500){
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  document.getElementById('toastStack').appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity .2s ease';
+    setTimeout(() => toast.remove(), 200);
+  }, duration);
+}
+
+/* ============================================================
+   RENDER — test tabs
+   ============================================================ */
+function renderTabs(){
+  document.getElementById('testTabs').innerHTML = ASSESSMENTS.map(a => `
+    <button class="test-tab" type="button" data-code="${a.code}" aria-pressed="${a.code === activeCode}">
+      ${a.label}${pendingIn(a.code) ? '<span class="pending" title="Unsaved marks"></span>' : ''}
+      <span class="cap">out of ${a.max_marks}</span>
+    </button>`).join('');
+
+  document.querySelectorAll('.test-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTest(tab.dataset.code));
+  });
+}
+
+function switchTest(code){
+  if (code === activeCode) return;
+  if (changedSubjects().length && !confirm(`You have unsaved ${activeAssessment().label} marks. Switch test anyway?`)) return;
+  // Unsaved drafts for the test being left are dropped, so the tab the
+  // teacher returns to always reflects the database.
+  SUBJECTS.forEach(s => {
+    const v = saved[s.id][activeCode];
+    draft[s.id][activeCode] = v === null ? "" : v;
+  });
+  activeCode = code;
+  renderAll();
+}
+
+/* ============================================================
+   RENDER — subject rows, grouped by theory / practical
+   ============================================================ */
+function renderSubjects(){
+  const a = activeAssessment();
+  const list = document.getElementById('subjectList');
+
+  if (!SUBJECTS.length){
+    list.innerHTML = `<div class="subject-row"><div class="subject-info"><div class="subject-name">No subjects assigned to you yet</div><div class="subject-code">Ask the records office to link your subjects before entering marks.</div></div></div>`;
+    return;
+  }
+
+  const kinds = [...new Set(SUBJECTS.map(s => s.kind))];
+  list.innerHTML = kinds.map(kind => {
+    const group = SUBJECTS.filter(s => s.kind === kind);
+    const rows = group.map(s => {
+      const value = draft[s.id][activeCode];
+      const err = validate(value, a.max_marks);
+      const state = cellState(s.id, activeCode);
+      const label = { empty: 'Not entered', new: 'New entry', update: 'Changed', saved: 'Saved' }[state];
+      return `
+        <div class="subject-row ${err ? 'invalid' : ''}">
+          <div class="subject-info">
+            <div class="subject-name">${s.name}</div>
+            <div class="subject-code">${s.code}</div>
+            ${err ? `<div class="cell-error">${err}</div>` : ''}
+          </div>
+          <div class="subject-entry">
+            <span class="state-pill ${state}">${label}</span>
+            <input type="number" inputmode="numeric" step="1" min="0" max="${a.max_marks}"
+                   class="mark-input ${err ? 'invalid' : ''} ${(!err && ['new','update'].includes(state)) ? 'edited' : ''}"
+                   data-subject="${s.id}" value="${isBlank(value) ? '' : value}"
+                   aria-label="${a.label} marks for ${s.name}, out of ${a.max_marks}">
+            <span class="out-of">/ ${a.max_marks}</span>
+          </div>
+        </div>`;
+    }).join('');
+    return `<div class="subject-group-label">${kind}</div>${rows}`;
+  }).join('');
+
+  list.querySelectorAll('input.mark-input').forEach(input => {
+    input.addEventListener('input', onEdit);
+    input.addEventListener('blur', () => renderAll(document.activeElement));
+    input.addEventListener('keydown', onKey);
+  });
+
+  document.getElementById('panelTitle').textContent = `${a.label} — out of ${a.max_marks} per subject`;
+  document.getElementById('panelDesc').textContent =
+    `Type ${STUDENT.name.split(' ')[0]}'s ${a.label} marks. Leave a subject blank if the test has not been held for it.`;
+}
+
+function onEdit(e){
+  const id = Number(e.target.dataset.subject);
+  const clean = sanitize(e.target.value);
+  if (clean !== e.target.value) e.target.value = clean;
+  draft[id][activeCode] = clean === "" ? "" : Number(clean);
+
+  const err = validate(draft[id][activeCode], activeAssessment().max_marks);
+  e.target.classList.toggle('invalid', !!err);
+  e.target.classList.toggle('edited', !err && ['new','update'].includes(cellState(id, activeCode)));
+  updateStatus();
+}
+
+/* Enter moves to the next subject — marks get typed straight down the list. */
+function onKey(e){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const all = Array.from(document.querySelectorAll('input.mark-input'));
+  const next = all[all.indexOf(e.target) + 1];
+  if (next) next.focus(); else document.getElementById('saveBtn').focus();
+}
+
+/* ============================================================
+   STATUS
+   ============================================================ */
+function updateStatus(){
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  const saveBtn = document.getElementById('saveBtn');
+  const bad = invalidSubjects().length;
+  const changed = changedSubjects().length;
+  const a = activeAssessment();
+
+  if (bad > 0){
+    dot.className = 'dot dirty';
+    text.textContent = `${bad} mark${bad > 1 ? 's are' : ' is'} outside 0–${a.max_marks}`;
+  } else if (changed > 0){
+    dot.className = 'dot dirty';
+    text.textContent = `${changed} ${a.label} mark${changed > 1 ? 's' : ''} not saved yet`;
+  } else {
+    dot.className = 'dot clean';
+    text.textContent = `${a.label} is up to date`;
+  }
+
+  saveBtn.disabled = bad > 0 || changed === 0;
+  const anyStored = SUBJECTS.some(s => saved[s.id][activeCode] !== null);
+  saveBtn.textContent = anyStored ? `Update ${a.label}` : `Save ${a.label}`;
+
+  // Running total across every test the database holds.
+  let total = 0, max = 0;
+  SUBJECTS.forEach(s => ASSESSMENTS.forEach(as => {
+    if (saved[s.id][as.code] !== null){ total += saved[s.id][as.code]; max += as.max_marks; }
+  }));
+  document.getElementById('grandTotal').textContent = max ? `${total} / ${max}` : '—';
+}
+
+function renderAll(keepFocus){
+  const id = keepFocus && keepFocus.dataset ? keepFocus.dataset.subject : null;
+  renderTabs();
+  renderSubjects();
+  updateStatus();
+  if (id){
+    const again = document.querySelector(`input.mark-input[data-subject="${id}"]`);
+    if (again) again.focus();
+  }
+}
+
+/* ============================================================
+   SAVE — sends only the subjects that changed, for the active test.
+   The server upserts, so the same call covers a first entry and a
+   correction; it replies with what is now stored.
+   ============================================================ */
+document.getElementById('saveBtn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const marks = changedSubjects().map(s => ({
+    subject_id: s.id,
+    marks: Number(draft[s.id][activeCode])
+  }));
+  if (!marks.length) return;
+
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  try {
+    const res = await fetch(SAVE_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': (document.querySelector('meta[name=csrf-token]') || {}).content || ''
+      },
+      body: JSON.stringify({ assessment_code: activeCode, entries: marks })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'The server rejected these marks.');
+
+    // What came back becomes the new baseline — that is what flips the
+    // rows from "New entry" / "Changed" to "Saved".
+    (result.saved || []).forEach(entry => {
+      if (saved[entry.subject_id] === undefined) return;
+      saved[entry.subject_id][activeCode] = entry.marks;
+      draft[entry.subject_id][activeCode] = entry.marks;
+    });
+
+    renderAll();
+    showToast(`${activeAssessment().label} saved for ${STUDENT.name}.`, 'success');
+  } catch (err) {
+    showToast(err.message || 'Could not reach the server. Your marks are still on screen — try again.', 'error');
+    btn.textContent = label;
+    btn.disabled = false;
+  } finally {
+    updateStatus();
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!changedSubjects().length){ showToast('Nothing to reset.', 'info'); return; }
+  SUBJECTS.forEach(s => {
+    const v = saved[s.id][activeCode];
+    draft[s.id][activeCode] = v === null ? "" : v;
+  });
+  renderAll();
+  showToast('Back to the stored marks.', 'info');
+});
+
+document.getElementById('discardBtn').addEventListener('click', () => {
+  if (changedSubjects().length && !confirm('Leave without saving these marks?')) return;
+  window.location.href = "{{ url_for('dashboard', faculty_id=faculty.faculty_id) }}";
+});
+
+window.addEventListener('beforeunload', e => {
+  if (changedSubjects().length){ e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderAll();
+</script>
+</body>
+</html>

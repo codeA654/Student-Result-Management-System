@@ -199,6 +199,37 @@
             background: #F2E5C9;
         }
 
+        .logout-link {
+            font-size: 12.5px;
+            font-weight: 500;
+
+            color: #C7C2B4;
+            text-decoration: none;
+
+            padding: 7px 13px;
+
+            border: 1px solid rgba(241, 239, 233, 0.25);
+            border-radius: 999px;
+
+            white-space: nowrap;
+
+            transition:
+                color .18s ease,
+                border-color .18s ease,
+                background .18s ease;
+        }
+
+        .logout-link:hover {
+            color: #fff;
+            border-color: rgba(241, 239, 233, 0.45);
+            background: rgba(241, 239, 233, 0.08);
+        }
+
+        .logout-link:focus-visible {
+            outline: 2px solid var(--gold-soft);
+            outline-offset: 2px;
+        }
+
         /* =========================
            LAYOUT
         ========================= */
@@ -540,6 +571,34 @@
         }
 
         /* =========================
+           CLICKABLE STUDENT ROW
+           Clicking a name opens that student's marks entry page.
+        ========================= */
+
+        .student-link {
+            display: inline-block;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 6px;
+            margin: -4px -6px;
+            padding: 4px 6px;
+            transition: background .15s ease;
+        }
+
+        .student-link:hover {
+            background: var(--gold-soft);
+        }
+
+        .student-link:hover .student-name {
+            color: var(--navy-deep);
+        }
+
+        .student-link:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        /* =========================
            ATTENTION
         ========================= */
 
@@ -629,7 +688,7 @@
             }
 
             table {
-                min-width: 760px;
+                min-width: 820px;
             }
         }
 
@@ -682,7 +741,7 @@
 
         <nav class="primary-nav" aria-label="Primary">
 
-            <a href="{{ url_for('dashboard') }}" class="active">
+            <a href="{{ url_for('dashboard', faculty_id=faculty.faculty_id) }}" class="active">
                 Dashboard
             </a>
 
@@ -727,6 +786,10 @@
                 title="Open faculty profile"
             >
                 {{ faculty_initials }}
+            </a>
+
+            <a href="{{ url_for('home') }}" class="logout-link">
+                Log out
             </a>
 
         </div>
@@ -973,13 +1036,19 @@
 
                         <td>
 
-                            <div class="student-name">
-                                {{ student.name }}
-                            </div>
+                            <a
+                                class="student-link"
+                                href="{{ url_for('student_marks_entry', faculty_id=faculty.faculty_id, student_id=student.student_id) }}"
+                                title="Enter marks for {{ student.name }}"
+                            >
+                                <div class="student-name">
+                                    {{ student.name }}
+                                </div>
 
-                            <span class="roll">
-                                {{ student.roll_no }}
-                            </span>
+                                <span class="roll">
+                                    {{ student.roll_no }}
+                                </span>
+                            </a>
 
                         </td>
 
