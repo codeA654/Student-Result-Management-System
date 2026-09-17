@@ -418,74 +418,90 @@ def student_result(student_id):
 
     cursor = db.cursor(dictionary=True)
 
-    query = """
-        SELECT
-            students.student_id,
-            students.name,
-            students.roll_no,
-            students.class,
-            results.subject,
-            results.marks,
-            results.max_marks
+    cursor.execute("""
+        SELECT student_id, roll_no, name, class
         FROM students
-        LEFT JOIN results
-            ON students.student_id = results.student_id
-        WHERE students.student_id = %s
-    """
+        WHERE student_id = %s
+    """, (student_id,))
+    student_row = cursor.fetchone()
 
-    cursor.execute(query, (student_id,))
-    results = cursor.fetchall()
-
-    cursor.close()
-
-    if not results:
+    if not student_row:
+        cursor.close()
         return "Student not found", 404
 
-    # Student information
     student = {
-        "id": results[0]["student_id"],
-        "name": results[0]["name"],
-        "roll_no": results[0]["roll_no"],
-        "roll_number": results[0]["roll_no"],
-        "class": results[0]["class"]
+        "id": student_row["student_id"],
+        "name": student_row["name"],
+        "roll_no": student_row["roll_no"],
+        "roll_number": student_row["roll_no"],
+        "class": student_row["class"]
     }
-
-    # Create initials
     name_parts = student["name"].split()
+    student["initials"] = "".join(p[0].upper() for p in name_parts[:2])
 
-    student["initials"] = "".join(
-        part[0].upper()
-        for part in name_parts[:2]
-    )
+    assessments, assessment_max = load_assessments(cursor)
 
-    # Only keep actual result rows
-    valid_results = [
-        r for r in results
-        if r["subject"] is not None
-    ]
+    cursor.execute("""
+        SELECT s.subject_id, s.subject_code, s.subject_name, s.subject_type,
+               am.assessment_code, am.marks
+        FROM subjects s
+        JOIN assessment_marks am
+            ON am.subject_id = s.subject_id AND am.student_id = %s
+        ORDER BY s.subject_code
+    """, (student_id,))
 
-    # Marks calculation
-    total_marks = sum(
-        r["marks"] for r in valid_results
-    )
+    subject_map = {}
+    for r in cursor.fetchall():
+        entry = subject_map.setdefault(r["subject_id"], {
+            "subject_id": r["subject_id"],
+            "code": r["subject_code"],
+            "name": r["subject_name"],
+            "kind": r["subject_type"],
+            "marks": {}
+        })
+        entry["marks"][r["assessment_code"]] = float(r["marks"])
 
-    max_marks = sum(
-        r["max_marks"] for r in valid_results
-    )
+    results = []
+    total_marks = 0.0
+    total_max = 0.0
 
-    percentage = (
-        round((total_marks / max_marks) * 100, 1)
-        if max_marks > 0
-        else 0
-    )
+    for entry in subject_map.values():
+        subject_total = sum(entry["marks"].values())
+        subject_max = sum(assessment_max[code] for code in entry["marks"])
+        entry["total"] = subject_total
+        entry["max_total"] = subject_max
+        entry["percentage"] = round((subject_total / subject_max) * 100, 1) if subject_max else 0
+        total_marks += subject_total
+        total_max += subject_max
+        results.append(entry)
+
+    results.sort(key=lambda r: r["code"])
+
+    percentage = round((total_marks / total_max) * 100, 1) if total_max else 0
+
+        # trend across the assessment cycle, for the performance chart
+    trend = []
+    for a in assessments:
+        code = a["code"]
+        test_total = sum(r["marks"][code] for r in results if code in r["marks"])
+        test_max = sum(assessment_max[code] for r in results if code in r["marks"])
+        trend.append({
+            "code": code,
+            "label": a["label"],
+            "percentage": round((test_total / test_max) * 100, 1) if test_max else None
+        })
+        
+    cursor.close()
 
     return render_template(
         "student_result.html",
         student=student,
-        results=valid_results,
+        assessments=assessments,
+        results=results,
         total_marks=total_marks,
-        max_marks=max_marks,
+        max_marks=total_max,
         percentage=percentage,
+        trend=trend,
         student_id=student_id
     )
 
@@ -652,6 +668,7 @@ def student_profile(student_id):
     )
 
 
+
 # ============================================================
 # GUARDIAN UPDATE REQUEST
 # ============================================================
@@ -719,6 +736,181 @@ def guardian_update_request():
             "error": str(e)
         }, 500
 
+
+# ============================================================
+# ASSESSMENT SCHEME — read from the real assessment_types table
+# ============================================================
+
+def load_assessments(cursor):
+    cursor.execute("""
+        SELECT assessment_code AS code, assessment_name AS label, max_marks
+        FROM assessment_types
+        ORDER BY FIELD(assessment_code, 'UT1','MID1','UT2','MID2','PUT')
+    """)
+    assessments = [
+        {"code": r["code"], "label": r["label"], "max_marks": float(r["max_marks"])}
+        for r in cursor.fetchall()
+    ]
+    return assessments, {a["code"]: a["max_marks"] for a in assessments}
+
+
+# ============================================================
+# STUDENT MARKS ENTRY PAGE — opened when a teacher clicks a student
+# ============================================================
+
+@app.route("/faculty/<faculty_id>/student/<int:student_id>/marks")
+def student_marks_entry(faculty_id, student_id):
+
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT faculty_id, name, department
+        FROM faculty
+        WHERE faculty_id = %s
+    """, (faculty_id,))
+    faculty = cursor.fetchone()
+
+    if not faculty:
+        cursor.close()
+        return "Faculty not found", 404
+
+    name_parts = faculty["name"].replace("Dr. ", "").split()
+    faculty_initials = "".join(p[0].upper() for p in name_parts[:2])
+
+    cursor.execute("""
+        SELECT student_id, roll_no, name, class
+        FROM students
+        WHERE student_id = %s
+    """, (student_id,))
+    student = cursor.fetchone()
+
+    if not student:
+        cursor.close()
+        return "Student not found", 404
+
+    student["id"] = student["student_id"]
+    name_parts = student["name"].split()
+    student["initials"] = "".join(p[0].upper() for p in name_parts[:2])
+
+    cursor.execute("""
+        SELECT s.subject_id, s.subject_code, s.subject_name, s.subject_type
+        FROM subjects s
+        JOIN faculty_subjects fs ON fs.subject_id = s.subject_id
+        WHERE fs.faculty_id = %s
+        ORDER BY s.subject_code
+    """, (faculty_id,))
+    subjects = [
+        {
+            "id": r["subject_id"],
+            "code": r["subject_code"],
+            "name": r["subject_name"],
+            "kind": r["subject_type"].lower()
+        }
+        for r in cursor.fetchall()
+    ]
+
+    assessments, _ = load_assessments(cursor)
+
+    cursor.execute("""
+        SELECT subject_id, assessment_code, marks
+        FROM assessment_marks
+        WHERE student_id = %s
+    """, (student_id,))
+
+    stored = {}
+    for r in cursor.fetchall():
+        stored.setdefault(r["subject_id"], {})[r["assessment_code"]] = float(r["marks"])
+
+    cursor.close()
+
+    return render_template(
+        "student_marks.html",
+        faculty=faculty,
+        faculty_initials=faculty_initials,
+        student=student,
+        assessments=assessments,
+        subjects=subjects,
+        stored=stored
+    )
+
+
+# ============================================================
+# SAVE MARKS FOR ONE STUDENT, ONE TEST, ANY NUMBER OF SUBJECTS
+# ============================================================
+
+@app.route("/api/students/<int:student_id>/marks", methods=["PUT"])
+def save_student_marks(student_id):
+
+    data = request.get_json(silent=True) or {}
+    assessment_code = data.get("assessment_code")
+    entries = data.get("entries")
+
+    if not isinstance(entries, list) or not entries:
+        return {"error": "No marks were sent"}, 400
+
+    cursor = db.cursor(dictionary=True)
+    _, assessment_max = load_assessments(cursor)
+
+    if assessment_code not in assessment_max:
+        cursor.close()
+        return {"error": "Unknown test"}, 400
+
+    max_marks = assessment_max[assessment_code]
+    cleaned = []
+    for entry in entries:
+        subject_id = entry.get("subject_id")
+        marks = entry.get("marks")
+        if not isinstance(subject_id, int):
+            cursor.close()
+            return {"error": "Missing or invalid subject"}, 400
+        try:
+            marks = int(marks)
+        except (TypeError, ValueError):
+            cursor.close()
+            return {"error": f"Subject {subject_id}: marks must be a whole number"}, 422
+        if not 0 <= marks <= max_marks:
+            cursor.close()
+            return {"error": f"Subject {subject_id}: marks must be 0-{int(max_marks)}"}, 422
+        cleaned.append((subject_id, marks))
+
+    try:
+        for subject_id, marks in cleaned:
+            cursor.execute("""
+                INSERT INTO assessment_marks (student_id, subject_id, assessment_code, marks)
+                VALUES (%s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE marks = VALUES(marks)
+            """, (student_id, subject_id, assessment_code, marks))
+
+        for subject_id, _ in cleaned:
+            cursor.execute("SELECT subject_name FROM subjects WHERE subject_id = %s", (subject_id,))
+            subject_row = cursor.fetchone()
+            if not subject_row:
+                continue
+            subject_name = subject_row["subject_name"]
+
+            cursor.execute("""
+                SELECT assessment_code, marks FROM assessment_marks
+                WHERE student_id = %s AND subject_id = %s
+            """, (student_id, subject_id))
+            rows = cursor.fetchall()
+            total = sum(float(r["marks"]) for r in rows)
+            total_max = sum(assessment_max[r["assessment_code"]] for r in rows)
+
+            cursor.execute("""
+                INSERT INTO results (student_id, subject, marks, max_marks)
+                VALUES (%s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE marks = VALUES(marks), max_marks = VALUES(max_marks)
+            """, (student_id, subject_name, total, total_max))
+
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        cursor.close()
+        return {"error": str(e)}, 500
+
+    cursor.close()
+    saved = [{"subject_id": subject_id, "marks": marks} for subject_id, marks in cleaned]
+    return {"ok": True, "saved": saved}, 200
 
 # ============================================================
 # RUN SERVER
