@@ -22,7 +22,7 @@ app = Flask(__name__)
 db = mysql_connector.connect(
     host="localhost",
     user="root",
-    password="ARYAn2005",   # <-- PUT YOUR MYSQL PASSWORD HERE
+    password="Ayush@123",   # <-- PUT YOUR MYSQL PASSWORD HERE
     database="srms"
 )
 
