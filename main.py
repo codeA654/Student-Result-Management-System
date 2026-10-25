@@ -1,4 +1,7 @@
 from importlib import import_module
+import time
+import time
+from werkzeug.security import check_password_hash
 
 # Flask
 flask = import_module("flask")
@@ -7,13 +10,14 @@ render_template = flask.render_template
 request = flask.request
 redirect = flask.redirect
 url_for = flask.url_for
+session = flask.session
 
 # MySQL
 mysql_connector = import_module("mysql.connector")
 
 
 app = Flask(__name__)
-
+app.secret_key = "b2d6c4305b6b9013c811b5254c145faf75403fa7f14558e8e19faabb09d4d58d"
 
 # ============================================================
 # DATABASE CONNECTION
@@ -34,6 +38,71 @@ db = mysql_connector.connect(
 @app.route("/")
 def home():
     return render_template("login.html")
+
+# ============================================================
+# ADMIN LOGIN
+# ============================================================
+
+
+ADMIN_HOME = "admin_dashboard"
+_admin_fails = {}
+
+@app.route("/admin")
+def admin_login_page():
+    if session.get("admin_id"):
+        return redirect(url_for(ADMIN_HOME))
+    return render_template("admin_login.html")
+
+
+@app.route("/admin/login", methods=["POST"])
+def admin_login():
+    ip = request.remote_addr
+    fails, locked_until = _admin_fails.get(ip, (0, 0))
+
+    if locked_until > time.time():
+        return render_template(
+            "admin_login.html",
+            error="Too many attempts. Wait a minute and try again."
+        ), 429
+
+    admin_id = (request.form.get("admin_id") or "").strip()
+    password = request.form.get("password") or ""
+
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT admin_id, name, password_hash
+            FROM admin_accounts
+            WHERE admin_id = %s
+        """, (admin_id,))
+        admin = cursor.fetchone()
+    finally:
+        cursor.close()
+
+    if not admin or admin["password_hash"] != password:
+        fails += 1
+        _admin_fails[ip] = (
+            (0, time.time() + 60) if fails >= 5 else (fails, 0)
+        )
+        return render_template(
+            "admin_login.html",
+            error="Invalid admin ID or password."
+        ), 401
+
+    _admin_fails.pop(ip, None)
+    session.clear()
+    session["admin_id"] = admin["admin_id"]
+    session["admin_name"] = admin["name"]
+
+    return redirect(url_for(ADMIN_HOME))
+
+
+@app.route("/admin/dashboard")
+def admin_dashboard():
+    if not session.get("admin_id"):
+        return redirect(url_for("admin_login_page"))
+
+    return render_template("admin_workplace.html")
 
 
 # ============================================================

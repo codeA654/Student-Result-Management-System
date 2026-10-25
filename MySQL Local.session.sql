@@ -220,3 +220,13 @@ SET password = CASE student_id
     WHEN 9 THEN 'kavya123'
     WHEN 10 THEN 'aditya123'
 END;
+
+USE srms;
+CREATE TABLE admin_accounts (
+    admin_id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL
+);
+INSERT INTO admin_accounts
+(admin_id, name, password_hash)
+VALUES ('Tony', 'Tony', 'jarvis');
