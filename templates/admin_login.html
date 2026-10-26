@@ -9,25 +9,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
-  :root {
+  
+:root {
     color-scheme: light;
 
-    /* Match the student and faculty login pages */
     --bg: #F1EFE9;
     --panel: #FFFFFF;
     --field: #FBFAF7;
+
     --ink: #171717;
-    --ink-soft: #66645F;
-    --gold: #202B4B;
-    --gold-soft: #E9DCC3;
+    --ink-soft: #706D66;
+
+    --gold: #1F4A3A;
+    --gold-hover: #2B5E4B;
+    --gold-soft: #E4EEE8;
+    --sidebar-text: #F2E4C5;
+
     --line: #E5E0D6;
     --line-strong: #CEC5B5;
+
+    --active: #24724B;
+    --active-bg: #EAF5EE;
+
+    --review: #91651E;
+    --review-bg: #FBF2DF;
+
     --warn: #9B3028;
     --warn-bg: #FFF0EE;
     --warn-line: #E8BDB7;
+
     --on-gold: #FFFFFF;
     --radius: 12px;
-  }
+}
+
 
   * {
     box-sizing: border-box;
@@ -68,42 +82,50 @@
     margin-bottom: 30px;
   }
 
-  .glyph {
+  
+.glyph {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    border: 1.5px solid #202B4B;
+    border: 1.5px solid #1F4A3A;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: 'Fraunces', serif;
     font-size: 18px;
-    color: #202B4B;
+    color: #1F4A3A;
     flex-shrink: 0;
-  }
+}
 
-  .brand-name {
+
+  
+.brand-name {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
     letter-spacing: .12em;
     text-transform: uppercase;
-    color: #66645F;
-  }
+    color: #706D66;
+}
 
-  h1 {
+
+  
+h1 {
     font-family: 'Fraunces', serif;
     font-weight: 500;
     font-size: 29px;
     line-height: 1.25;
-    color: #202B4B;
+    color: #1F4A3A;
     margin: 0 0 8px;
-  }
+}
 
-  .lead {
+
+  
+.lead {
     margin: 0 0 26px;
-    color: #66645F;
+    color: #706D66;
     font-size: 14px;
-  }
+}
+
 
   .error {
     background: var(--warn-bg);
@@ -148,11 +170,13 @@
     color: #8A8882;
   }
 
-  input:focus {
+  
+input:focus {
     outline: none;
-    border-color: #202B4B;
-    box-shadow: 0 0 0 3px rgba(32, 43, 75, .12);
-  }
+    border-color: #1F4A3A;
+    box-shadow: 0 0 0 3px rgba(31, 74, 58, 0.12);
+}
+
 
   input:-webkit-autofill {
     -webkit-text-fill-color: var(--ink);
@@ -185,19 +209,24 @@
     cursor: pointer;
   }
 
-  .toggle:hover {
-    color: #202B4B;
-  }
+  
+.toggle:hover {
+    color: #1F4A3A;
+}
 
-  .toggle:focus-visible {
-    outline: 2px solid #202B4B;
+
+  
+.toggle:focus-visible {
+    outline: 2px solid #1F4A3A;
     outline-offset: 1px;
-  }
+}
 
-  .submit {
+
+  
+.submit {
     margin-top: 3px;
     min-height: 51px;
-    background: #202B4B;
+    background: #1F4A3A;
     color: #FFFFFF;
     border: none;
     border-radius: 9px;
@@ -207,11 +236,14 @@
     font-family: 'Inter', sans-serif;
     cursor: pointer;
     transition: background .18s ease, transform .12s ease;
-  }
+}
 
-  .submit:hover {
-    background: #303D60;
-  }
+
+  
+.submit:hover {
+    background: #2B5E4B;
+}
+
 
   .submit:active {
     transform: scale(.99);
@@ -222,25 +254,31 @@
     outline-offset: 3px;
   }
 
-  .back {
+  
+.back {
     display: block;
     text-align: center;
     margin-top: 23px;
     font-size: 12.5px;
-    color: #66645F;
+    color: #706D66;
     text-decoration: none;
-  }
+}
 
-  .back:hover {
-    color: #202B4B;
+
+  
+.back:hover {
+    color: #1F4A3A;
     text-decoration: underline;
-  }
+}
 
-  .back:focus-visible {
-    outline: 2px solid #202B4B;
+
+  
+.back:focus-visible {
+    outline: 2px solid #1F4A3A;
     outline-offset: 3px;
     border-radius: 4px;
-  }
+}
+
 
   @media (max-width: 420px) {
     body {

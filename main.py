@@ -2,6 +2,7 @@ from importlib import import_module
 import time
 import time
 from werkzeug.security import check_password_hash
+from flask import flash
 
 # Flask
 flask = import_module("flask")
@@ -49,8 +50,6 @@ _admin_fails = {}
 
 @app.route("/admin")
 def admin_login_page():
-    if session.get("admin_id"):
-        return redirect(url_for(ADMIN_HOME))
     return render_template("admin_login.html")
 
 
@@ -97,6 +96,10 @@ def admin_login():
     return redirect(url_for(ADMIN_HOME))
 
 
+def require_admin():
+    return bool(session.get("admin_id"))
+
+
 @app.route("/admin/dashboard")
 def admin_dashboard():
     if not session.get("admin_id"):
@@ -104,6 +107,11 @@ def admin_dashboard():
 
     return render_template("admin_workplace.html")
 
+@app.route("/admin/logout")
+def admin_logout():
+    session.pop("admin_id", None)
+    session.pop("admin_name", None)
+    return redirect(url_for("admin_login_page"))
 
 # ============================================================
 # FACULTY LOGIN

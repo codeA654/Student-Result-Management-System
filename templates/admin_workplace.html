@@ -13,15 +13,16 @@
       --bg: #F1EFE9;
       --surface: #FFFFFF;
       --surface-soft: #FBFAF7;
-      --navy: #202B4B;
-      --navy-hover: #303D60;
+      --green: #1F4A3A;
+      --green-hover: #2B5E4B;
+      --tint: #E4EEE8;
+      --cream: #F2E4C5;
       --ink: #171717;
       --muted: #706D66;
       --line: #E5E0D6;
       --line-strong: #CEC5B5;
-      --cream: #F2E4C5;
-      --green: #24724B;
-      --green-bg: #EAF5EE;
+      --ok: #24724B;
+      --ok-bg: #EAF5EE;
       --amber: #91651E;
       --amber-bg: #FBF2DF;
       --red: #9B3028;
@@ -40,64 +41,74 @@
     }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
+    a { color: inherit; }
+
+    /* ---------- layout ---------- */
     .app { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
     .sidebar {
-      background: var(--navy);
-      color: #F7F5F0;
+      background: var(--green);
+      color: var(--cream);
       padding: 25px 16px;
       display: flex;
       flex-direction: column;
       gap: 28px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
     .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
     .brand-glyph {
-      width: 38px; height: 38px; border: 1px solid #E9DCC3; border-radius: 50%;
-      display: grid; place-items: center; color: #F2E4C5; font: 20px 'Fraunces', serif;
+      width: 38px; height: 38px; border: 1px solid var(--cream); border-radius: 50%;
+      display: grid; place-items: center; color: var(--cream); font: 20px 'Fraunces', serif;
     }
     .brand-name { font: 11px 'JetBrains Mono', monospace; letter-spacing: .11em; text-transform: uppercase; }
-    .brand-sub { color: #B9C0D0; font-size: 11px; margin-top: 2px; }
-    .nav-label { color: #AEB7CB; font: 10px 'JetBrains Mono', monospace; letter-spacing: .12em; padding: 0 12px 8px; }
+    .brand-sub { opacity: .7; font-size: 11px; margin-top: 2px; }
+    .nav-label { opacity: .65; font: 10px 'JetBrains Mono', monospace; letter-spacing: .12em; padding: 0 12px 8px; }
     .nav { display: grid; gap: 5px; }
-    .nav button {
-      width: 100%; border: 0; background: transparent; color: #D8DCE6; text-align: left;
+    .nav a {
+      color: var(--cream); text-decoration: none; text-align: left;
       padding: 11px 12px; border-radius: 9px; display: flex; align-items: center; gap: 12px;
     }
-    .nav button:hover { background: rgba(255,255,255,.08); }
-    .nav button.active { background: #F2E4C5; color: #202B4B; font-weight: 600; }
+    .nav a:hover { background: rgba(242,228,197,.12); }
+    .nav a.active { background: var(--cream); color: var(--green); font-weight: 600; }
     .nav-icon { width: 19px; text-align: center; font-size: 16px; }
-    .sidebar-bottom { margin-top: auto; border-top: 1px solid rgba(255,255,255,.16); padding: 17px 8px 0; }
+    .sidebar-bottom { margin-top: auto; border-top: 1px solid rgba(242,228,197,.22); padding: 17px 8px 0; }
     .admin-mini { display: flex; gap: 10px; align-items: center; }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #E9DCC3; color: #202B4B; display: grid; place-items: center; font-weight: 700; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--cream); color: var(--green); display: grid; place-items: center; font-weight: 700; }
     .admin-mini strong { display: block; font-size: 13px; }
-    .admin-mini small { color: #B9C0D0; font-size: 11px; }
-    .logout { width: 100%; margin-top: 15px; background: transparent; border: 1px solid rgba(255,255,255,.22); color: #F7F5F0; border-radius: 8px; padding: 9px; }
+    .admin-mini small { opacity: .7; font-size: 11px; }
+    .logout { display: block; text-align: center; text-decoration: none; margin-top: 15px; border: 1px solid rgba(242,228,197,.35); color: var(--cream); border-radius: 8px; padding: 9px; }
+    .logout:hover { background: rgba(242,228,197,.12); }
+
     .main { min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 40px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 26px; }
     .eyebrow { color: var(--muted); font: 10px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .13em; }
-    h1 { font: 500 clamp(27px, 3vw, 36px)/1.2 'Fraunces', serif; color: var(--navy); margin: 5px 0 6px; }
+    h1 { font: 500 clamp(27px, 3vw, 36px)/1.2 'Fraunces', serif; color: var(--green); margin: 5px 0 6px; }
     .subhead { color: var(--muted); margin: 0; }
-    .top-actions { display: flex; gap: 10px; align-items: center; }
-    .date-chip { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 9px; padding: 10px 12px; color: #4E4B45; white-space: nowrap; }
-    .btn { border: 1px solid transparent; border-radius: 9px; padding: 10px 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-    .btn-primary { background: var(--navy); color: white; }
-    .btn-primary:hover { background: var(--navy-hover); }
-    .btn-secondary { background: white; color: var(--navy); border-color: var(--line-strong); }
-    .btn-secondary:hover { background: var(--surface-soft); }
+    .btn { border: 1px solid transparent; border-radius: 9px; padding: 10px 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover { background: var(--green-hover); }
+    .btn-secondary { background: white; color: var(--green); border-color: var(--line-strong); }
+    .btn-secondary:hover { background: var(--tint); }
+
+    .flash { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; font-weight: 500; margin-bottom: 18px; }
+    .flash.ok { background: var(--ok-bg); color: var(--ok); }
+    .flash.error { background: var(--red-bg); color: var(--red); }
+    .flash button { border: 0; background: transparent; color: inherit; font-size: 18px; line-height: 1; padding: 0 4px; }
+
+    /* ---------- stats ---------- */
     .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 22px; }
-    .stat, .panel { background: var(--surface); border: 1px solid #EAE6DE; border-radius: var(--radius); box-shadow: 0 5px 18px rgba(31,39,57,.035); }
+    .stat, .panel { background: var(--surface); border: 1px solid #EAE6DE; border-radius: var(--radius); box-shadow: 0 5px 18px rgba(31,74,58,.04); }
     .stat { padding: 18px; }
     .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
-    .stat-icon { width: 35px; height: 35px; border-radius: 10px; background: #F1F0EB; display: grid; place-items: center; color: var(--navy); font-size: 17px; }
-    .stat-number { color: var(--navy); font: 500 30px 'Fraunces', serif; margin: 11px 0 2px; }
+    .stat-icon { width: 35px; height: 35px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; color: var(--green); font-size: 17px; }
+    .stat-number { color: var(--green); font: 500 30px 'Fraunces', serif; margin: 11px 0 2px; }
     .stat-note { font-size: 11px; color: var(--muted); }
-    .stat-note strong { color: var(--green); font-weight: 600; }
-    .quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
-    .section-tabs { display: flex; gap: 5px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-    .section-tabs button { padding: 12px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-weight: 600; }
-    .section-tabs button.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+    /* ---------- table panel ---------- */
     .panel { padding: 20px; }
     .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 17px; }
-    h2 { font: 500 22px 'Fraunces', serif; color: var(--navy); margin: 0 0 3px; }
+    h2 { font: 500 22px 'Fraunces', serif; color: var(--green); margin: 0 0 3px; }
     .panel-heading p { margin: 0; color: var(--muted); font-size: 12px; }
     .filters { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
     .search-wrap { position: relative; min-width: 220px; flex: 1; }
@@ -106,62 +117,79 @@
       min-height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-soft); color: var(--ink); padding: 9px 12px;
     }
     .search-wrap input { width: 100%; padding-left: 34px; }
+    .search-wrap input:focus, .filters select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--tint); }
     .filters select { min-width: 130px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; white-space: nowrap; }
     th { background: #F8F7F3; color: #77736A; text-align: left; font: 10px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .06em; padding: 12px 13px; }
     td { border-bottom: 1px solid #EEEAE2; padding: 14px 13px; vertical-align: middle; }
-    tbody tr:hover { background: #FCFBF8; }
+    tbody tr:hover { background: var(--surface-soft); }
     .person { display: flex; align-items: center; gap: 10px; }
-    .person-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #EEE7D8; color: #51452F; font-weight: 700; font-size: 11px; }
+    .person-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--tint); color: var(--green); font-weight: 700; font-size: 11px; }
     .person strong { display: block; font-size: 12px; font-weight: 600; }
     .person small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .person a { text-decoration: none; }
+    .person a:hover strong { text-decoration: underline; }
     .status { display: inline-block; border-radius: 99px; padding: 4px 8px; font-size: 10px; font-weight: 600; }
-    .status.active { color: var(--green); background: var(--green-bg); }
+    .status.active { color: var(--ok); background: var(--ok-bg); }
     .status.review { color: var(--amber); background: var(--amber-bg); }
     .actions { display: flex; gap: 6px; }
-    .icon-btn { width: 31px; height: 31px; border: 1px solid var(--line); background: white; color: var(--navy); border-radius: 7px; }
-    .icon-btn:hover { background: #F2F0EA; }
+    .actions form { margin: 0; }
+    .icon-btn { width: 31px; height: 31px; border: 1px solid var(--line); background: white; color: var(--green); border-radius: 7px; display: inline-grid; place-items: center; text-decoration: none; font-size: 15px; }
+    .icon-btn:hover { background: var(--tint); }
     .icon-btn.danger { color: var(--red); }
+    .icon-btn.danger:hover { background: var(--red-bg); }
     .table-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; padding-top: 16px; }
     .pagination { display: flex; gap: 6px; }
-    .pagination button { border: 1px solid var(--line); background: white; color: var(--navy); border-radius: 7px; padding: 6px 10px; }
+    .pagination button { border: 1px solid var(--line); background: white; color: var(--green); border-radius: 7px; padding: 6px 10px; }
     .pagination button:disabled { opacity: .4; cursor: default; }
-    .notice { margin-top: 18px; padding: 12px 14px; border-radius: 9px; background: #F8F4E9; border: 1px solid #E9DEC6; color: #685632; font-size: 12px; }
-    .toast { position: fixed; right: 22px; bottom: 22px; background: var(--navy); color: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 28px #202b4b30; display: none; max-width: min(360px, calc(100vw - 32px)); z-index: 10; }
-    .toast.show { display: block; }
     .empty { display: none; padding: 28px; text-align: center; color: var(--muted); }
+
+    /* ---------- add dialog ---------- */
+    dialog { border: 0; border-radius: var(--radius); padding: 0; width: calc(100% - 32px); max-width: 560px; color: var(--ink); box-shadow: 0 30px 60px -25px rgba(31,74,58,.5); }
+    dialog::backdrop { background: rgba(23,34,29,.5); }
+    .dialog-head { padding: 22px 24px 4px; }
+    .dialog-head h2 { margin: 0 0 4px; }
+    .dialog-head p { margin: 0; color: var(--muted); font-size: 12.5px; }
+    .dialog-body { padding: 16px 24px 6px; }
+    .dialog-foot { padding: 14px 24px 22px; display: flex; gap: 10px; justify-content: flex-end; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 500; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field input { border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 11px; background: var(--surface-soft); font-weight: 400; width: 100%; }
+    .field input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--tint); background: #fff; }
+    .field small { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+    .form-error { background: var(--red-bg); color: var(--red); border-radius: 8px; padding: 10px 14px; font-weight: 500; margin-bottom: 14px; }
+
     @media (max-width: 1100px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .app { grid-template-columns: 210px minmax(0, 1fr); }
     }
     @media (max-width: 760px) {
       .app { grid-template-columns: 1fr; }
-      .sidebar { padding: 14px; gap: 13px; }
+      .sidebar { position: static; height: auto; padding: 14px; gap: 13px; }
       .sidebar .nav-label, .sidebar-bottom { display: none; }
       .nav { display: flex; overflow-x: auto; }
-      .nav button { width: auto; flex: 0 0 auto; padding: 9px 11px; }
+      .nav a { flex: 0 0 auto; padding: 9px 11px; }
       .brand { padding: 0 5px; }
       .main { padding-top: 20px; }
       .topbar { align-items: flex-start; flex-direction: column; }
-      .top-actions { width: 100%; flex-wrap: wrap; }
       .stats { gap: 10px; }
       .stat { padding: 14px; }
       .panel { padding: 14px; }
       .panel-heading { flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 430px) {
       .stats { grid-template-columns: 1fr 1fr; }
       .stat-number { font-size: 26px; }
-      .date-chip { display: none; }
-      .quick-actions .btn { flex: 1; }
-      .section-tabs button { padding: 11px 9px; font-size: 12px; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
   </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-glyph">R</div>
@@ -170,200 +198,161 @@
     <div>
       <div class="nav-label">ADMINISTRATION</div>
       <nav class="nav" aria-label="Admin navigation">
-        <button class="active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
-        <button data-view="students"><span class="nav-icon">♙</span> Students</button>
-        <button data-view="faculty"><span class="nav-icon">♧</span> Faculty</button>
-        <button data-view="results"><span class="nav-icon">▤</span> Results &amp; marks</button>
-        <button data-view="accounts"><span class="nav-icon">⚿</span> Accounts</button>
-        <button data-view="audit"><span class="nav-icon">◷</span> Audit log</button>
+        <a href="{{ url_for('admin_dashboard', tab='students') }}" class="{{ 'active' if tab == 'students' else '' }}"><span class="nav-icon">♙</span> Students</a>
+        <a href="{{ url_for('admin_dashboard', tab='faculty') }}" class="{{ 'active' if tab == 'faculty' else '' }}"><span class="nav-icon">♧</span> Faculty</a>
       </nav>
     </div>
     <div class="sidebar-bottom">
       <div class="admin-mini">
-        <div class="avatar">T</div>
-        <div><strong>Tony</strong><small>Administrator</small></div>
+        <div class="avatar">{{ (session.get('admin_name') or 'A')[:1]|upper }}</div>
+        <div><strong>{{ session.get('admin_name') or 'Admin' }}</strong><small>Administrator</small></div>
       </div>
-      <button class="logout" id="logoutBtn">↪ &nbsp; Log out</button>
+      <a class="logout" href="{{ url_for('admin_logout') }}">↪ &nbsp; Log out</a>
     </div>
   </aside>
 
   <main class="main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }}" role="status"><span>{{ message }}</span><button type="button" aria-label="Dismiss" onclick="this.parentNode.remove()">×</button></div>
+      {% endfor %}
+    {% endwith %}
+
     <header class="topbar">
       <div>
-        <div class="eyebrow">MONDAY · ADMINISTRATION</div>
-        <h1 id="pageTitle">Dashboard overview</h1>
-        <p class="subhead" id="pageSubtitle">Manage people, academic records, and access from one place.</p>
+        <div class="eyebrow">ADMINISTRATION</div>
+        <h1>{{ 'Student management' if tab == 'students' else 'Faculty management' }}</h1>
+        <p class="subhead">{{ 'Manage student profiles, class details, and account access.' if tab == 'students' else 'Manage faculty profiles, assigned subjects, and account access.' }}</p>
       </div>
-      <div class="top-actions">
-        <div class="date-chip" id="todayDate">Academic year · 2026–27</div>
-        <button class="btn btn-primary" id="addBtn">＋ Add student</button>
-      </div>
+      <button type="button" class="btn btn-primary" id="addBtn">＋ Add {{ 'student' if tab == 'students' else 'faculty' }}</button>
     </header>
 
+    <!-- ===================== STATS ===================== -->
     <section class="stats" aria-label="Summary statistics">
-      <article class="stat"><div class="stat-top"><span>Total students</span><span class="stat-icon">♙</span></div><div class="stat-number" id="studentCount">10</div><div class="stat-note">Registered student records</div></article>
-      <article class="stat"><div class="stat-top"><span>Faculty members</span><span class="stat-icon">♧</span></div><div class="stat-number" id="facultyCount">10</div><div class="stat-note">Faculty directory entries</div></article>
-      <article class="stat"><div class="stat-top"><span>Subjects</span><span class="stat-icon">▤</span></div><div class="stat-number">8</div><div class="stat-note">Theory and practical</div></article>
-      <article class="stat"><div class="stat-top"><span>Result entries</span><span class="stat-icon">⌁</span></div><div class="stat-number">400</div><div class="stat-note">Sample assessment records</div></article>
+      <article class="stat"><div class="stat-top"><span>Total students</span><span class="stat-icon">♙</span></div><div class="stat-number">{{ students|length }}</div><div class="stat-note">Registered student records</div></article>
+      <article class="stat"><div class="stat-top"><span>Faculty members</span><span class="stat-icon">♧</span></div><div class="stat-number">{{ faculty|length }}</div><div class="stat-note">Faculty directory entries</div></article>
+      <article class="stat"><div class="stat-top"><span>Subjects</span><span class="stat-icon">▤</span></div><div class="stat-number">{{ subject_count }}</div><div class="stat-note">Theory and practical</div></article>
+      <article class="stat"><div class="stat-top"><span>No subject assigned</span><span class="stat-icon">⚠</span></div><div class="stat-number">{{ faculty|selectattr('subject_count', 'equalto', 0)|list|length }}</div><div class="stat-note">Teachers needing subjects</div></article>
     </section>
 
-    <div class="quick-actions">
-      <button class="btn btn-primary" id="quickStudent">＋ Add student</button>
-      <button class="btn btn-secondary" id="quickFaculty">＋ Add faculty</button>
-      <button class="btn btn-secondary" id="quickResults">▤ Manage results</button>
-    </div>
-
-    <div class="section-tabs" role="tablist" aria-label="Record type">
-      <button class="active" data-view="students" role="tab" aria-selected="true">Students</button>
-      <button data-view="faculty" role="tab" aria-selected="false">Faculty</button>
-    </div>
-
+    <!-- ===================== TABLE ===================== -->
     <section class="panel">
+
       <div class="panel-heading">
-        <div><h2 id="tableTitle">Student directory</h2><p id="tableSubtitle">Search and review student records.</p></div>
+        <div>
+          <h2>{{ 'Student directory' if tab == 'students' else 'Faculty directory' }}</h2>
+          <p>{{ 'Click a name or the pencil to edit details and marks.' if tab == 'students' else 'Click a name or the pencil to edit details and subjects.' }}</p>
+        </div>
         <div class="filters">
-          <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search name, ID, or class…" aria-label="Search records"></div>
-          <select id="statusFilter" aria-label="Filter by status"><option value="all">All records</option><option value="active">Active</option><option value="review">Needs review</option></select>
+          <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="{{ 'Search name, roll number, or class…' if tab == 'students' else 'Search name, faculty ID, or designation…' }}" aria-label="Search records"></div>
+          {% if tab == 'faculty' %}
+          <select id="filter" aria-label="Filter teachers">
+            <option value="all">All teachers</option>
+            <option value="none">No subject assigned</option>
+          </select>
+          {% else %}
+          {% set classes = students|map(attribute='class')|select|unique|sort|list %}
+          {% if classes|length > 1 %}
+          <select id="filter" aria-label="Filter by class">
+            <option value="all">All classes</option>
+            {% for c in classes %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+          {% endif %}
+          {% endif %}
         </div>
       </div>
+
       <div class="table-wrap">
         <table>
-          <thead id="tableHead"></thead>
-          <tbody id="tableBody"></tbody>
+          {% if tab == 'students' %}
+          <thead><tr><th>Student</th><th>Roll number</th><th>Class</th><th>Semester</th><th>Actions</th></tr></thead>
+          <tbody id="tableBody">
+            {% for s in students %}
+            <tr data-search="{{ (s.name ~ ' ' ~ s.roll_no ~ ' ' ~ (s['class'] or ''))|lower }}" data-filter="{{ s['class'] or '' }}">
+              <td><div class="person"><div class="person-avatar">{{ s.name.split()[:2]|map('first')|join|upper }}</div><div><a href="{{ url_for('admin_student', student_id=s.student_id) }}"><strong>{{ s.name }}</strong></a><small>{{ s.email or 'No email on file' }}</small></div></div></td>
+              <td>{{ s.roll_no }}</td>
+              <td>{{ s['class'] }}</td>
+              <td>{{ s.semester if s.semester is not none else '—' }}</td>
+              <td><div class="actions">
+                <a class="icon-btn" href="{{ url_for('admin_student', student_id=s.student_id) }}" title="Edit details and marks" aria-label="Edit {{ s.name }}">✎</a>
+                <form method="post" action="{{ url_for('admin_student_delete', student_id=s.student_id) }}" onsubmit="return confirm('Delete {{ s.name|e }} and all of their marks? This cannot be undone.');">
+                  <button type="submit" class="icon-btn danger" title="Delete student" aria-label="Delete {{ s.name }}">×</button>
+                </form>
+              </div></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          {% else %}
+          <thead><tr><th>Faculty member</th><th>Faculty ID</th><th>Designation</th><th>Subjects</th><th>Actions</th></tr></thead>
+          <tbody id="tableBody">
+            {% for f in faculty %}
+            <tr data-search="{{ (f.name ~ ' ' ~ f.faculty_id ~ ' ' ~ (f.designation or ''))|lower }}" data-filter="{{ 'none' if f.subject_count == 0 else 'some' }}">
+              <td><div class="person"><div class="person-avatar">{{ f.name.replace('Dr. ', '').replace('Prof. ', '').split()[:2]|map('first')|join|upper }}</div><div><a href="{{ url_for('admin_faculty', faculty_id=f.faculty_id) }}"><strong>{{ f.name }}</strong></a><small>{{ f.email or 'No email on file' }}</small></div></div></td>
+              <td>{{ f.faculty_id }}</td>
+              <td>{{ f.designation or '—' }}</td>
+              <td>{% if f.subject_count %}<span class="status active">{{ f.subject_count }} assigned</span>{% else %}<span class="status review">None assigned</span>{% endif %}</td>
+              <td><div class="actions">
+                <a class="icon-btn" href="{{ url_for('admin_faculty', faculty_id=f.faculty_id) }}" title="Edit details and subjects" aria-label="Edit {{ f.name }}">✎</a>
+                <form method="post" action="{{ url_for('admin_faculty_delete', faculty_id=f.faculty_id) }}" onsubmit="return confirm('Delete {{ f.name|e }}? Their sign-in and subject assignments are removed too.');">
+                  <button type="submit" class="icon-btn danger" title="Delete teacher" aria-label="Delete {{ f.name }}">×</button>
+                </form>
+              </div></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          {% endif %}
         </table>
-        <div class="empty" id="emptyState">No records match your search.</div>
+        <div class="empty" id="emptyState">{{ 'No records match your search.' if (students if tab == 'students' else faculty) else 'No records yet. Use the Add button to create the first one.' }}</div>
       </div>
-      <div class="table-footer"><span id="recordCount">Showing 5 records</span><div class="pagination"><button id="prevBtn" disabled>← Previous</button><button id="nextBtn">Next →</button></div></div>
-    </section>
 
-    <div class="notice">Demo preview: records shown here are sample data. Changes are not saved to MySQL. Connect these actions to your authenticated Flask routes before using real records.</div>
+      <div class="table-footer">
+        <span id="recordCount"></span>
+        <div class="pagination"><button type="button" id="prevBtn" disabled>← Previous</button><button type="button" id="nextBtn">Next →</button></div>
+      </div>
+
+    </section>
   </main>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-  const students = [
-    {id:'2025BT046', name:'Aryan Singh Chauhan', email:'aryan@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0147', name:'Aniket Pandey', email:'aniket@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0148', name:'Rahul Sharma', email:'rahul@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0149', name:'Priya Sharma', email:'priya@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0150', name:'Rohan Verma', email:'rohan@college.edu', cls:'CSE-2-A1', status:'review'},
-    {id:'22CSE0151', name:'Sneha Gupta', email:'sneha@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0152', name:'Kunal Singh', email:'kunal@college.edu', cls:'CSE-2-A1', status:'review'},
-    {id:'22CSE0153', name:'Aman Yadav', email:'aman@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0154', name:'Kavya Mishra', email:'kavya@college.edu', cls:'CSE-2-A1', status:'active'},
-    {id:'22CSE0155', name:'Aditya Srivastava', email:'aditya@college.edu', cls:'CSE-2-A1', status:'active'}
-  ];
-  const faculty = [
-    {id:'FAC-1001', name:'Dr. Meera Kapoor', email:'meera.kapoor@college.edu', dept:'Computer Science & Engineering', subject:'Data Structures', status:'active'},
-    {id:'FAC-1002', name:'Dr. Rajiv Sharma', email:'rajiv.sharma@college.edu', dept:'Computer Science & Engineering', subject:'Database Management Systems', status:'active'},
-    {id:'FAC-1003', name:'Dr. Neha Verma', email:'neha.verma@college.edu', dept:'Computer Science & Engineering', subject:'Computer Networks', status:'active'},
-    {id:'FAC-1004', name:'Prof. Amit Tiwari', email:'amit.tiwari@college.edu', dept:'Computer Science & Engineering', subject:'Operating Systems', status:'active'},
-    {id:'FAC-1005', name:'Dr. Pooja Singh', email:'pooja.singh@college.edu', dept:'Computer Science & Engineering', subject:'Computer Organization', status:'review'},
-    {id:'FAC-1006', name:'Dr. Sandeep Gupta', email:'sandeep.gupta@college.edu', dept:'Computer Science & Engineering', subject:'Discrete Mathematics', status:'active'},
-    {id:'FAC-1007', name:'Prof. Anjali Mishra', email:'anjali.mishra@college.edu', dept:'Computer Science & Engineering', subject:'Programming Laboratory', status:'active'},
-    {id:'FAC-1008', name:'Dr. Vivek Agarwal', email:'vivek.agarwal@college.edu', dept:'Computer Science & Engineering', subject:'Data Structures', status:'active'},
-    {id:'FAC-1009', name:'Dr. Nidhi Srivastava', email:'nidhi.srivastava@college.edu', dept:'Computer Science & Engineering', subject:'Programming Laboratory', status:'active'},
-    {id:'FAC-1010', name:'Prof. Karan Malhotra', email:'karan.malhotra@college.edu', dept:'Computer Science & Engineering', subject:'Database Laboratory', status:'active'}
-  ];
-
-  let view = 'students';
+  const PAGE_SIZE = 5;
   let page = 0;
-  const pageSize = 5;
+
   const $ = id => document.getElementById(id);
-  const initials = name => name.replace(/^(Dr\.|Prof\.)\s*/, '').split(/\s+/).slice(0,2).map(p => p[0]).join('').toUpperCase();
-  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-  function toast(message) {
-    const el = $('toast'); el.textContent = message; el.classList.add('show');
-    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2800);
-  }
-
-  function switchView(next) {
-    if (['results','accounts','audit','overview'].includes(next)) {
-      const labels = {results:['Results & marks','Review academic results and assessment marks.'], accounts:['Account management','Review account access and password reset workflows.'], audit:['Audit log','Review administrative changes and security events.'], overview:['Dashboard overview','Manage people, academic records, and access from one place.']};
-      $('pageTitle').textContent = labels[next][0];
-      $('pageSubtitle').textContent = labels[next][1];
-      toast(next === 'overview' ? 'Overview preview selected.' : `${labels[next][0]} is a demo section. Connect a Flask route to activate it.`);
-      return;
-    }
-    view = next; page = 0;
-    document.querySelectorAll('[data-view]').forEach(b => {
-      const active = b.dataset.view === next;
-      if (b.closest('.nav')) b.classList.toggle('active', active);
-      if (b.getAttribute('role') === 'tab') { b.classList.toggle('active', active); b.setAttribute('aria-selected', String(active)); }
-    });
-    const isStudent = view === 'students';
-    $('pageTitle').textContent = isStudent ? 'Student management' : 'Faculty management';
-    $('pageSubtitle').textContent = isStudent ? 'Manage student profiles, class details, and account access.' : 'Manage faculty profiles, assigned subjects, and account access.';
-    $('tableTitle').textContent = isStudent ? 'Student directory' : 'Faculty directory';
-    $('tableSubtitle').textContent = isStudent ? 'Review student records and available actions.' : 'Review faculty records and available actions.';
-    $('addBtn').textContent = isStudent ? '＋ Add student' : '＋ Add faculty';
-    $('quickStudent').classList.toggle('btn-primary', isStudent);
-    $('quickStudent').classList.toggle('btn-secondary', !isStudent);
-    $('quickFaculty').classList.toggle('btn-primary', !isStudent);
-    $('quickFaculty').classList.toggle('btn-secondary', isStudent);
-    $('searchInput').placeholder = isStudent ? 'Search name, roll number, or class…' : 'Search name, faculty ID, or subject…';
-    renderTable();
-  }
+  const rows = Array.from(document.querySelectorAll('#tableBody tr'));
 
   function renderTable() {
-    const isStudent = view === 'students';
-    const records = isStudent ? students : faculty;
-    $('tableHead').innerHTML = isStudent
-      ? '<tr><th>Student</th><th>Roll number</th><th>Class</th><th>Status</th><th>Actions</th></tr>'
-      : '<tr><th>Faculty member</th><th>Faculty ID</th><th>Assigned subject</th><th>Status</th><th>Actions</th></tr>';
     const query = $('searchInput').value.trim().toLowerCase();
-    const filter = $('statusFilter').value;
-    const filtered = records.filter(r => {
-      const haystack = Object.values(r).join(' ').toLowerCase();
-      return haystack.includes(query) && (filter === 'all' || r.status === filter);
-    });
-    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const filter = $('filter') ? $('filter').value : 'all';
+
+    const matches = rows.filter(r =>
+      r.dataset.search.includes(query) && (filter === 'all' || r.dataset.filter === filter));
+
+    const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
     page = Math.min(page, pages - 1);
-    const shown = filtered.slice(page * pageSize, page * pageSize + pageSize);
-    $('tableBody').innerHTML = shown.map(r => `
-      <tr>
-        <td><div class="person"><div class="person-avatar">${escapeHtml(initials(r.name))}</div><div><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.email)}</small></div></div></td>
-        <td>${escapeHtml(r.id)}</td>
-        <td>${escapeHtml(isStudent ? r.cls : r.subject)}</td>
-        <td><span class="status ${r.status}">${r.status === 'active' ? 'Active' : 'Needs review'}</span></td>
-        <td><div class="actions">
-          <button class="icon-btn" title="Edit record (demo)" aria-label="Edit ${escapeHtml(r.name)}" data-action="edit" data-id="${escapeHtml(r.id)}">✎</button>
-          <button class="icon-btn" title="Reset password (demo)" aria-label="Reset password for ${escapeHtml(r.name)}" data-action="reset" data-id="${escapeHtml(r.id)}">⚿</button>
-          <button class="icon-btn danger" title="Delete record (demo)" aria-label="Delete ${escapeHtml(r.name)}" data-action="delete" data-id="${escapeHtml(r.id)}">×</button>
-        </div></td>
-      </tr>`).join('');
-    $('emptyState').style.display = filtered.length ? 'none' : 'block';
-    $('recordCount').textContent = filtered.length ? `Showing ${page*pageSize+1}–${page*pageSize+shown.length} of ${filtered.length} records` : 'No records found';
+    const shown = matches.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+
+    rows.forEach(r => { r.hidden = !shown.includes(r); });
+
+    $('emptyState').style.display = matches.length ? 'none' : 'block';
+    $('recordCount').textContent = matches.length
+      ? `Showing ${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + shown.length} of ${matches.length} records`
+      : 'No records found';
     $('prevBtn').disabled = page === 0;
     $('nextBtn').disabled = page >= pages - 1;
   }
 
-  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
   $('searchInput').addEventListener('input', () => { page = 0; renderTable(); });
-  $('statusFilter').addEventListener('change', () => { page = 0; renderTable(); });
+  if ($('filter')) $('filter').addEventListener('change', () => { page = 0; renderTable(); });
   $('prevBtn').addEventListener('click', () => { page = Math.max(0, page - 1); renderTable(); });
   $('nextBtn').addEventListener('click', () => { page++; renderTable(); });
-  $('addBtn').addEventListener('click', () => toast(`Demo: connect the Add ${view === 'students' ? 'student' : 'faculty'} form to Flask.`));
-  $('quickStudent').addEventListener('click', () => switchView('students') || toast('Demo: connect Add Student to Flask.'));
-  $('quickFaculty').addEventListener('click', () => switchView('faculty') || toast('Demo: connect Add Faculty to Flask.'));
-  $('quickResults').addEventListener('click', () => switchView('results'));
-  $('tableBody').addEventListener('click', e => {
-    const b = e.target.closest('[data-action]'); if (!b) return;
-    const action = b.dataset.action;
-    const record = (view === 'students' ? students : faculty).find(r => r.id === b.dataset.id);
-    if (!record) return;
-    if (action === 'delete') {
-      if (confirm(`Demo only: delete ${record.name}? This will not change the database.`)) toast('Demo only: connect deletion to a protected Flask route.');
-    } else if (action === 'edit') toast(`Demo only: connect the edit form for ${record.name}.`);
-    else toast(`Demo only: connect password reset for ${record.name}.`);
-  });
-  $('logoutBtn').addEventListener('click', () => {
-    if (confirm('Demo preview: return to the admin login page?')) window.location.href = '/admin/logout';
-  });
-  $('todayDate').textContent = 'Academic year · 2026–27';
-  switchView('students');
+
+  $('addBtn').addEventListener('click', () => $('addDialog').showModal());
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $('addDialog').close()));
+  $('addDialog').addEventListener('click', e => { if (e.target === $('addDialog')) $('addDialog').close(); });
+
+  renderTable();
 </script>
 </body>
 </html>
