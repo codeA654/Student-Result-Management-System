@@ -1,7 +1,7 @@
 from importlib import import_module
 import time
 import time
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask import flash
 
 # Flask
@@ -100,12 +100,426 @@ def require_admin():
     return bool(session.get("admin_id"))
 
 
+
 @app.route("/admin/dashboard")
 def admin_dashboard():
     if not session.get("admin_id"):
         return redirect(url_for("admin_login_page"))
 
-    return render_template("admin_workplace.html")
+    cursor = db.cursor(dictionary=True)
+
+    try:
+        # Fetch students
+        cursor.execute("""
+            SELECT *
+            FROM students
+            ORDER BY student_id
+        """)
+        students = cursor.fetchall()
+
+        # Fetch faculty and their assigned subjects
+        cursor.execute("""
+            SELECT
+                f.*,
+                COUNT(DISTINCT fs.subject_id) AS subject_count,
+                GROUP_CONCAT(
+                    DISTINCT s.subject_name
+                    ORDER BY s.subject_name
+                    SEPARATOR ', '
+                ) AS subject_names
+            FROM faculty f
+            LEFT JOIN faculty_subjects fs
+                ON fs.faculty_id = f.faculty_id
+            LEFT JOIN subjects s
+                ON s.subject_id = fs.subject_id
+            GROUP BY f.faculty_id
+            ORDER BY f.name
+        """)
+        faculty = cursor.fetchall()
+
+        # Count subjects
+        cursor.execute("SELECT COUNT(*) AS total FROM subjects")
+        subject_count = cursor.fetchone()["total"]
+        
+        cursor.execute("""
+            SELECT subject_id, subject_code, subject_name,
+                   subject_type, credits, semester, department
+            FROM subjects
+            ORDER BY semester, subject_code
+        """)
+        subjects = cursor.fetchall()
+    
+    finally:
+        cursor.close()
+
+    return render_template(
+    "admin_workplace.html",
+    students=students,
+    faculty=faculty,
+    subject_count=subject_count,
+    subjects=subjects
+)
+
+
+# Fields the admin is allowed to update
+STUDENT_EDIT_FIELDS = {
+    "name", "roll_no", "class", "department", "semester",
+    "batch", "section", "email", "phone", "date_of_birth",
+    "address", "guardian_name", "guardian_phone"
+}
+
+FACULTY_EDIT_FIELDS = {
+    "name", "designation", "department", "email", "phone",
+    "specialization", "joining_date", "office_room", "courses"
+}
+
+
+@app.route("/admin/api/student/<int:student_id>", methods=["POST"])
+def admin_update_student(student_id):
+    if not session.get("admin_id"):
+        return {"error": "Admin login required"}, 401
+
+    data = request.get_json(silent=True) or {}
+    updates = {
+        key: value
+        for key, value in data.items()
+        if key in STUDENT_EDIT_FIELDS
+    }
+
+    if not updates or not (updates.get("name") or "").strip():
+        return {"error": "Student name is required"}, 400
+
+    for key, value in updates.items():
+        if isinstance(value, str):
+            updates[key] = value.strip() or None
+
+    if "semester" in updates and updates["semester"] is not None:
+        try:
+            updates["semester"] = int(updates["semester"])
+        except (TypeError, ValueError):
+            return {"error": "Semester must be a number"}, 400
+
+    for key in ("date_of_birth",):
+        if key in updates and updates[key] == "":
+            updates[key] = None
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "SELECT student_id FROM students WHERE student_id = %s",
+            (student_id,)
+        )
+        if not cursor.fetchone():
+            return {"error": "Student not found"}, 404
+
+        columns = ", ".join(
+            f"`{column}` = %s" for column in updates
+        )
+        values = list(updates.values()) + [student_id]
+
+        cursor.execute(
+            f"UPDATE students SET {columns} WHERE student_id = %s",
+            values
+        )
+        db.commit()
+        return {"ok": True, "message": "Student updated successfully"}
+
+    except Exception as e:
+        db.rollback()
+        return {"error": str(e)}, 500
+    finally:
+        cursor.close()
+
+
+@app.route("/admin/api/faculty/<faculty_id>", methods=["POST"])
+def admin_update_faculty(faculty_id):
+    if not session.get("admin_id"):
+        return {"error": "Admin login required"}, 401
+
+    data = request.get_json(silent=True) or {}
+    updates = {
+        key: value
+        for key, value in data.items()
+        if key in FACULTY_EDIT_FIELDS
+    }
+
+    if not updates or not (updates.get("name") or "").strip():
+        return {"error": "Faculty name is required"}, 400
+
+    for key, value in updates.items():
+        if isinstance(value, str):
+            updates[key] = value.strip() or None
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "SELECT faculty_id FROM faculty WHERE faculty_id = %s",
+            (faculty_id,)
+        )
+        if not cursor.fetchone():
+            return {"error": "Faculty member not found"}, 404
+
+        columns = ", ".join(
+            f"`{column}` = %s" for column in updates
+        )
+        values = list(updates.values()) + [faculty_id]
+
+        cursor.execute(
+            f"UPDATE faculty SET {columns} WHERE faculty_id = %s",
+            values
+        )
+        db.commit()
+        return {"ok": True, "message": "Faculty updated successfully"}
+
+    except Exception as e:
+        db.rollback()
+        return {"error": str(e)}, 500
+    finally:
+        cursor.close()
+
+
+@app.route(
+    "/admin/student/<int:student_id>/delete",
+    methods=["POST"]
+)
+def admin_student_delete(student_id):
+    if not session.get("admin_id"):
+        return redirect(url_for("admin_login_page"))
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "DELETE FROM students WHERE student_id = %s",
+            (student_id,)
+        )
+        db.commit()
+        flash("Student deleted successfully.", "ok")
+    except Exception:
+        db.rollback()
+        flash("Could not delete student. Check related database records.", "error")
+    finally:
+        cursor.close()
+
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route(
+    "/admin/faculty/<faculty_id>/delete",
+    methods=["POST"]
+)
+def admin_faculty_delete(faculty_id):
+    if not session.get("admin_id"):
+        return redirect(url_for("admin_login_page"))
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "DELETE FROM faculty WHERE faculty_id = %s",
+            (faculty_id,)
+        )
+        db.commit()
+        flash("Faculty member deleted successfully.", "ok")
+    except Exception:
+        db.rollback()
+        flash("Could not delete faculty member. Check related database records.", "error")
+    finally:
+        cursor.close()
+
+    return redirect(url_for("admin_dashboard"))
+
+    
+@app.route("/admin/api/student", methods=["POST"])
+def admin_student_create():
+    if not session.get("admin_id"):
+        return {"error": "Admin login required"}, 401
+
+    data = request.get_json(silent=True) or {}
+
+    name = (data.get("name") or "").strip()
+    roll_no = (data.get("roll_no") or "").strip()
+    password = data.get("password") or ""
+
+    if not name or not roll_no or len(password) < 6:
+        return {
+            "error": "Name, roll number, and a password of at least 6 characters are required."
+        }, 400
+
+    fields = [
+        "name", "roll_no", "class", "department", "semester",
+        "batch", "section", "email", "phone", "date_of_birth",
+        "address", "guardian_name", "guardian_phone"
+    ]
+
+    values = []
+    for field in fields:
+        value = data.get(field)
+        if isinstance(value, str):
+            value = value.strip() or None
+        values.append(value)
+
+    try:
+        if values[4] is not None:
+            values[4] = int(values[4])
+    except (TypeError, ValueError):
+        return {"error": "Semester must be a number."}, 400
+
+    cursor = db.cursor()
+    try:
+        columns = ", ".join(
+            "`class`" if field == "class" else f"`{field}`"
+            for field in fields
+        )
+        placeholders = ", ".join(["%s"] * len(fields))
+
+        cursor.execute(
+            f"INSERT INTO students ({columns}) VALUES ({placeholders})",
+            values
+        )
+        student_id = cursor.lastrowid
+
+        cursor.execute("""
+            INSERT INTO student_accounts (student_id, password)
+            VALUES (%s, %s)
+        """, (student_id, password))
+
+        db.commit()
+        return {"ok": True, "message": "Student added successfully."}, 201
+
+    except Exception as e:
+        db.rollback()
+        return {
+            "error": "Could not add student. Check that the roll number is unique and the database schema matches."
+        }, 400
+    finally:
+        cursor.close()
+
+
+@app.route("/admin/subjects/create", methods=["POST"])
+def admin_subject_create():
+    if not session.get("admin_id"):
+        return redirect(url_for("admin_login_page"))
+
+    subject_code = (request.form.get("subject_code") or "").strip()
+    subject_name = (request.form.get("subject_name") or "").strip()
+    subject_type = (request.form.get("subject_type") or "").strip()
+    department = (request.form.get("department") or "").strip()
+
+    try:
+        credits = int(request.form.get("credits", "3"))
+        semester = int(request.form.get("semester", "1"))
+
+        if (
+            not subject_code or not subject_name or not department
+            or subject_type not in ("Theory", "Practical")
+            or not 0 <= credits <= 20
+            or not 1 <= semester <= 12
+        ):
+            raise ValueError()
+
+        cursor = db.cursor()
+        try:
+            cursor.execute("""
+                INSERT INTO subjects
+                    (subject_code, subject_name, subject_type,
+                     credits, semester, department)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                subject_code, subject_name, subject_type,
+                credits, semester, department
+            ))
+            db.commit()
+            flash("Subject added successfully.", "ok")
+
+        finally:
+            cursor.close()
+
+    except ValueError:
+        flash("Check the subject fields and enter valid values.", "error")
+    except Exception:
+        db.rollback()
+        flash("Could not add subject. Check the subject code and database schema.", "error")
+
+    return redirect(url_for("admin_dashboard") + "#subjects")
+
+@app.route("/admin/faculty/create", methods=["POST"])
+def admin_faculty_create():
+    if not session.get("admin_id"):
+        return redirect(url_for("admin_login_page"))
+
+    faculty_id = (request.form.get("faculty_id") or "").strip()
+    name = (request.form.get("name") or "").strip()
+    password = request.form.get("password") or ""
+    department = (request.form.get("department") or "").strip()
+
+    if not faculty_id or not name or not department or len(password) < 6:
+        flash("Enter the required faculty details. Password must be at least 6 characters.", "error")
+        return redirect(url_for("admin_dashboard") + "#faculty")
+
+    fields = ["designation", "email", "phone", "specialization",
+              "joining_date", "office_room", "courses"]
+    values = [(request.form.get(field) or "").strip() or None for field in fields]
+
+    cursor = db.cursor()
+    try:
+        cursor.execute("""
+            INSERT INTO faculty
+                (faculty_id, name, designation, department, email, phone,
+                 specialization, joining_date, office_room, courses)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """, (faculty_id, name, values[0], department, values[1], values[2],
+              values[3], values[4], values[5], values[6]))
+
+        cursor.execute("""
+            INSERT INTO faculty_accounts (faculty_id, password)
+            VALUES (%s, %s)
+        """, (faculty_id, password))
+
+        db.commit()
+        flash("Faculty member added successfully.", "ok")
+
+    except Exception:
+        db.rollback()
+        flash("Could not add faculty. Check the faculty ID and database schema.", "error")
+    finally:
+        cursor.close()
+
+    return redirect(url_for("admin_dashboard") + "#faculty")
+
+
+@app.route("/admin/faculty-subjects/assign", methods=["POST"])
+def admin_faculty_subject_assign():
+    if not session.get("admin_id"):
+        return redirect(url_for("admin_login_page"))
+
+    faculty_id = (request.form.get("faculty_id") or "").strip()
+    subject_id = request.form.get("subject_id")
+    academic_session = (request.form.get("academic_session") or "").strip()
+
+    try:
+        subject_id = int(subject_id)
+        if not faculty_id or not academic_session:
+            raise ValueError()
+
+        cursor = db.cursor()
+        try:
+            cursor.execute("""
+                INSERT INTO faculty_subjects
+                    (faculty_id, subject_id, academic_session)
+                VALUES (%s, %s, %s)
+            """, (faculty_id, subject_id, academic_session))
+            db.commit()
+            flash("Subject assigned successfully.", "ok")
+        finally:
+            cursor.close()
+
+    except ValueError:
+        flash("Select a faculty member and subject, and enter the academic session.", "error")
+    except Exception:
+        db.rollback()
+        flash("Assignment failed. Check the selected IDs and existing assignment.", "error")
+
+    return redirect(url_for("admin_dashboard") + "#subjects")
+
 
 @app.route("/admin/logout")
 def admin_logout():
