@@ -100,7 +100,7 @@ The MySQL database is named **`srms`** and includes these tables:
 
 ### 1. Clone the repository
 ```bash
-git clone <your-repository-url>
+git clone [https://github.com/codeA654/Student-Result-Management-System/tree/main]
 cd SRMS
 ```
 
@@ -169,4 +169,4 @@ Then open the local address shown in the terminal (usually `http://127.0.0.1:500
 
 ## License
 
-This project was developed for academic purposes. Add a license here if you plan to share it publicly.
+This project was developed for academic purposes.
