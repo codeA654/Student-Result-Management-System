@@ -51,6 +51,7 @@ JavaScript handles browser-side interactions; authentication, authorization and 
 
 ```
 SRMS/
+├── .vscode/
 ├── templates/
 │   ├── admin_login.html
 │   ├── admin_workplace.html
