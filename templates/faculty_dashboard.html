@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Academic Records Portal — Faculty Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+
+        :root {
+            --ink: #1B1D22;
+            --ink-soft: #5A5D66;
+            --paper: #F1EFE9;
+            --panel: #FFFFFF;
+
+            --navy: #3A2E17;
+            --navy-deep: #241C10;
+
+            --gold: #B08A4E;
+            --gold-soft: #E9DCC3;
+
+            --line: #E3E0D8;
+            --line-strong: #C6C1B3;
+
+            --good: #4C7A4A;
+            --good-bg: #E7EEE3;
+
+            --warn: #A83B32;
+            --warn-bg: #F3E3E1;
+
+            --mid: #8A6A2E;
+            --mid-bg: #F1E7D2;
+
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--paper);
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar {
+            background: linear-gradient(180deg, #241C10, #3A2E17);
+            color: #F1EFE9;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 14px 28px;
+
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-glyph {
+            width: 30px;
+            height: 30px;
+
+            border-radius: 50%;
+            border: 1.5px solid var(--gold-soft);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-family: 'Fraunces', serif;
+            font-size: 14px;
+
+            color: var(--gold-soft);
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #C7C2B4;
+        }
+
+        nav.primary-nav {
+            display: flex;
+            gap: 6px;
+        }
+
+        nav.primary-nav a {
+            text-decoration: none;
+
+            font-size: 13.5px;
+            font-weight: 500;
+
+            color: #C7C2B4;
+
+            padding: 8px 14px;
+            border-radius: 999px;
+
+            transition:
+                background .18s ease,
+                color .18s ease;
+        }
+
+        nav.primary-nav a.active {
+            background: rgba(241, 239, 233, .1);
+            color: #fff;
+        }
+
+        nav.primary-nav a:hover {
+            color: #fff;
+        }
+
+        /* FACULTY IDENTITY — SAME STRUCTURE AS STUDENT RESULT */
+
+        .who {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .who-id {
+            text-align: right;
+            line-height: 1.3;
+        }
+
+        .who-id .name {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .who-id .faculty-id {
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #9C9788;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+
+            border-radius: 50%;
+
+            background: var(--gold-soft);
+            color: var(--navy-deep);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-weight: 600;
+            font-size: 13px;
+
+            flex-shrink: 0;
+
+            text-decoration: none;
+            cursor: pointer;
+
+            transition:
+                transform .15s ease,
+                background .15s ease;
+        }
+
+        .avatar:hover {
+            transform: translateY(-1px);
+            background: #F2E5C9;
+        }
+
+        .logout-link {
+            font-size: 12.5px;
+            font-weight: 500;
+
+            color: #C7C2B4;
+            text-decoration: none;
+
+            padding: 7px 13px;
+
+            border: 1px solid rgba(241, 239, 233, 0.25);
+            border-radius: 999px;
+
+            white-space: nowrap;
+
+            transition:
+                color .18s ease,
+                border-color .18s ease,
+                background .18s ease;
+        }
+
+        .logout-link:hover {
+            color: #fff;
+            border-color: rgba(241, 239, 233, 0.45);
+            background: rgba(241, 239, 233, 0.08);
+        }
+
+        .logout-link:focus-visible {
+            outline: 2px solid var(--gold-soft);
+            outline-offset: 2px;
+        }
+
+        /* =========================
+           LAYOUT
+        ========================= */
+
+        .wrap {
+            max-width: 1100px;
+            margin: auto;
+            padding: 32px 28px 60px;
+        }
+
+        /* =========================
+           PAGE HEADER
+        ========================= */
+
+        .page-head {
+            margin-bottom: 26px;
+        }
+
+        .page-head h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 500;
+            font-size: 30px;
+
+            margin: 0 0 6px;
+        }
+
+        .page-head p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+        }
+
+        /* =========================
+           STATS
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+
+            padding: 20px;
+        }
+
+        .stat-card .label {
+            font-size: 11.5px;
+
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+
+            color: var(--ink-soft);
+
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-family: 'Fraunces', serif;
+
+            font-size: 30px;
+            font-weight: 500;
+        }
+
+        .stat-card .sub {
+            font-size: 12px;
+
+            color: var(--ink-soft);
+
+            margin-top: 7px;
+        }
+
+        .stat-card.good-card .value {
+            color: var(--good);
+        }
+
+        .stat-card.mid-card .value {
+            color: var(--mid);
+        }
+
+        .stat-card.warn-card .value {
+            color: var(--warn);
+        }
+
+        /* =========================
+           PANELS
+        ========================= */
+
+        .panel {
+            background: var(--panel);
+
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+
+            overflow: hidden;
+
+            margin-bottom: 24px;
+        }
+
+        .panel-head {
+            padding: 18px 22px;
+
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-head h2 {
+            font-family: 'Fraunces', serif;
+
+            font-size: 18px;
+            font-weight: 500;
+
+            margin: 0;
+        }
+
+        .panel-head p {
+            margin: 4px 0 0;
+
+            font-size: 12.5px;
+
+            color: var(--ink-soft);
+        }
+
+        /* =========================
+           CLASS SUMMARY
+        ========================= */
+
+        .summary-grid {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 24px;
+
+            margin-bottom: 24px;
+        }
+
+        .summary-box {
+            background: var(--panel);
+
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+
+            padding: 22px;
+        }
+
+        .summary-box h3 {
+            font-family: 'Fraunces', serif;
+
+            font-size: 17px;
+            font-weight: 500;
+
+            margin: 0 0 16px;
+        }
+
+        .average-display {
+            display: flex;
+
+            align-items: baseline;
+
+            gap: 6px;
+        }
+
+        .average-number {
+            font-family: 'Fraunces', serif;
+
+            font-size: 42px;
+            font-weight: 500;
+        }
+
+        .average-percent {
+            font-size: 15px;
+
+            color: var(--ink-soft);
+        }
+
+        .progress {
+            width: 100%;
+
+            height: 8px;
+
+            background: var(--line);
+
+            border-radius: 999px;
+
+            overflow: hidden;
+
+            margin-top: 16px;
+        }
+
+        .progress-fill {
+          height: 100%;
+          width: var(--progress);
+          background: var(--gold);
+          border-radius: 999px;
+        }
+
+        .summary-text {
+            margin-top: 10px;
+
+            font-size: 12.5px;
+
+            color: var(--ink-soft);
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .legend {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 10px;
+
+            margin-top: 18px;
+        }
+
+        .status {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            padding: 6px 10px;
+
+            border-radius: 999px;
+
+            font-family: 'JetBrains Mono', monospace;
+
+            font-size: 10.5px;
+
+            font-weight: 500;
+
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: currentColor;
+        }
+
+        .status-good {
+            color: var(--good);
+            background: var(--good-bg);
+        }
+
+        .status-average {
+            color: var(--mid);
+            background: var(--mid-bg);
+        }
+
+        .status-low {
+            color: var(--warn);
+            background: var(--warn-bg);
+        }
+
+        /* =========================
+           STUDENT TABLE
+        ========================= */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+
+            font-family: 'JetBrains Mono', monospace;
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            color: var(--ink-soft);
+
+            padding: 12px 22px;
+
+            background: #FAF9F6;
+
+            border-bottom: 1px solid var(--line);
+        }
+
+        td {
+            padding: 14px 22px;
+
+            font-size: 13.5px;
+
+            border-bottom: 1px solid var(--line);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-name {
+            font-weight: 500;
+        }
+
+        .roll {
+            font-family: 'JetBrains Mono', monospace;
+
+            font-size: 11px;
+
+            color: var(--ink-soft);
+
+            display: block;
+
+            margin-top: 3px;
+        }
+
+        .percentage {
+            font-weight: 600;
+        }
+
+        .good {
+            color: var(--good);
+        }
+
+        .average {
+            color: var(--mid);
+        }
+
+        .low {
+            color: var(--warn);
+        }
+
+        /* =========================
+           CLICKABLE STUDENT ROW
+           Clicking a name opens that student's marks entry page.
+        ========================= */
+
+        .student-link {
+            display: inline-block;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 6px;
+            margin: -4px -6px;
+            padding: 4px 6px;
+            transition: background .15s ease;
+        }
+
+        .student-link:hover {
+            background: var(--gold-soft);
+        }
+
+        .student-link:hover .student-name {
+            color: var(--navy-deep);
+        }
+
+        .student-link:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        /* =========================
+           ATTENTION
+        ========================= */
+
+        .attention-list {
+            padding: 6px 22px 18px;
+        }
+
+        .attention-item {
+            display: flex;
+
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 14px 0;
+
+            border-bottom: 1px solid var(--line);
+        }
+
+        .attention-item:last-child {
+            border-bottom: none;
+        }
+
+        .attention-student {
+            font-size: 13.5px;
+
+            font-weight: 500;
+        }
+
+        .attention-roll {
+            display: block;
+
+            font-family: 'JetBrains Mono', monospace;
+
+            font-size: 10.5px;
+
+            color: var(--ink-soft);
+
+            margin-top: 3px;
+        }
+
+        .attention-reason {
+            font-size: 12px;
+
+            color: var(--ink-soft);
+
+            text-align: right;
+        }
+
+        .empty-message {
+            padding: 20px 0;
+
+            color: var(--ink-soft);
+
+            font-size: 13px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            nav.primary-nav {
+                display: none;
+            }
+
+            .topbar {
+                padding: 12px 18px;
+            }
+
+            .wrap {
+                padding: 24px 16px 48px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 820px;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .attention-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .attention-reason {
+                text-align: left;
+            }
+
+            .who-id {
+                display: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- =========================
+         TOPBAR
+         SAME STRUCTURE AS STUDENT RESULT
+    ========================= -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <div class="brand-glyph">
+                R
+            </div>
+
+            <div class="brand-name">
+                Records Office
+            </div>
+
+        </div>
+
+
+        <nav class="primary-nav" aria-label="Primary">
+
+            <a href="{{ url_for('dashboard', faculty_id=faculty.faculty_id) }}" class="active">
+                Dashboard
+            </a>
+
+            <a href="#">
+                Grievances
+            </a>
+
+        </nav>
+
+
+        <!-- FACULTY IDENTITY -->
+
+        <div class="who">
+
+            <div class="who-id">
+
+                <div class="name">
+                    {{ faculty.name }}
+                </div>
+
+                <div class="faculty-id">
+                    {{ faculty.faculty_id }}
+                </div>
+
+            </div>
+
+
+            <!-- CLICKABLE FACULTY PROFILE -->
+
+            <a
+                href="{{ url_for('faculty_profile', faculty_id=faculty.faculty_id) }}"
+                class="avatar"
+                aria-label="Open faculty profile"
+                title="Open faculty profile"
+            >
+                {{ faculty_initials }}
+            </a>
+
+            <a href="{{ url_for('home') }}" class="logout-link">
+                Log out
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <main class="wrap">
+
+
+        <!-- =========================
+             PAGE HEADER
+        ========================= -->
+
+        <div class="page-head">
+
+            <h1>
+                Student Performance
+            </h1>
+
+            <p>
+                Monitor academic performance and identify students who need attention
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             STATS
+        ========================= -->
+
+        <section class="stats">
+
+
+            <div class="stat-card">
+
+                <div class="label">
+                    Total Students
+                </div>
+
+                <div class="value">
+                    {{ total_students }}
+                </div>
+
+                <div class="sub">
+                    Students in records
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="label">
+                    Class Average
+                </div>
+
+                <div class="value">
+                    {{ "%.1f"|format(class_average) }}%
+                </div>
+
+                <div class="sub">
+                    Overall performance
+                </div>
+
+            </div>
+
+
+            <div class="stat-card good-card">
+
+                <div class="label">
+                    Strong Students
+                </div>
+
+                <div class="value">
+                    {{ strong_students }}
+                </div>
+
+                <div class="sub">
+                    Average 75% or above
+                </div>
+
+            </div>
+
+
+            <div class="stat-card warn-card">
+
+                <div class="label">
+                    Needs Attention
+                </div>
+
+                <div class="value">
+                    {{ attention_students }}
+                </div>
+
+                <div class="sub">
+                    Average below 50%
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =========================
+             CLASS OVERVIEW
+        ========================= -->
+
+        <div class="summary-grid">
+
+
+            <section class="summary-box">
+
+                <h3>
+                    Overall class performance
+                </h3>
+
+
+                <div class="average-display">
+
+                    <div class="average-number">
+                        {{ "%.1f"|format(class_average) }}
+                    </div>
+
+                    <div class="average-percent">
+                        %
+                    </div>
+
+                </div>
+
+
+                <div class="progress">
+
+                    <div
+                        class="progress-fill"
+                        style="--progress: {{ class_average }}%;">
+                    </div>
+
+                </div>
+
+
+                <div class="summary-text">
+                    Average performance across all recorded student results.
+                </div>
+
+            </section>
+
+
+            <section class="summary-box">
+
+                <h3>
+                    Performance categories
+                </h3>
+
+
+                <div class="legend">
+
+                    <span class="status status-good">
+                        <span class="status-dot"></span>
+                        Strong — 75%+
+                    </span>
+
+
+                    <span class="status status-average">
+                        <span class="status-dot"></span>
+                        Needs attention — 50–74%
+                    </span>
+
+
+                    <span class="status status-low">
+                        <span class="status-dot"></span>
+                        At risk — below 50%
+                    </span>
+
+                </div>
+
+
+                <div class="summary-text">
+                    These categories are based on the student's current average.
+                </div>
+
+            </section>
+
+
+        </div>
+
+
+        <!-- =========================
+             STUDENT PERFORMANCE
+        ========================= -->
+
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <h2>
+                    Student performance
+                </h2>
+
+                <p>
+                    Current academic performance of every student
+                </p>
+
+            </div>
+
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Student
+                        </th>
+
+                        <th>
+                            Class
+                        </th>
+
+                        <th>
+                            Results
+                        </th>
+
+                        <th>
+                            Average
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    <tr>
+
+                        <td>
+
+                            <a
+                                class="student-link"
+                                href="{{ url_for('student_marks_entry', faculty_id=faculty.faculty_id, student_id=student.student_id) }}"
+                                title="Enter marks for {{ student.name }}"
+                            >
+                                <div class="student-name">
+                                    {{ student.name }}
+                                </div>
+
+                                <span class="roll">
+                                    {{ student.roll_no }}
+                                </span>
+                            </a>
+
+                        </td>
+
+
+                        <td>
+                            {{ student.class }}
+                        </td>
+
+
+                        <td>
+                            {{ student.result_count }}
+                        </td>
+
+
+                        <td
+                            class="percentage
+                            {% if student.average >= 75 %}
+                                good
+                            {% elif student.average >= 50 %}
+                                average
+                            {% else %}
+                                low
+                            {% endif %}
+                            "
+                        >
+
+                            {{ "%.1f"|format(student.average) }}%
+
+                        </td>
+
+
+                        <td>
+
+                            {% if student.average >= 75 %}
+
+                                <span class="status status-good">
+                                    <span class="status-dot"></span>
+                                    Strong
+                                </span>
+
+                            {% elif student.average >= 50 %}
+
+                                <span class="status status-average">
+                                    <span class="status-dot"></span>
+                                    Needs attention
+                                </span>
+
+                            {% else %}
+
+                                <span class="status status-low">
+                                    <span class="status-dot"></span>
+                                    At risk
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5">
+                            No student records available.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- =========================
+             STUDENTS NEEDING ATTENTION
+        ========================= -->
+
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <h2>
+                    Students needing attention
+                </h2>
+
+                <p>
+                    Students currently below the 50% performance threshold
+                </p>
+
+            </div>
+
+
+            <div class="attention-list">
+
+                {% set attention_found = namespace(value=false) %}
+
+
+                {% for student in students %}
+
+                    {% if student.average < 50 %}
+
+                        {% set attention_found.value = true %}
+
+
+                        <div class="attention-item">
+
+                            <div>
+
+                                <div class="attention-student">
+                                    {{ student.name }}
+                                </div>
+
+                                <span class="attention-roll">
+                                    {{ student.roll_no }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="attention-reason">
+
+                                Current average:
+
+                                <strong>
+                                    {{ "%.1f"|format(student.average) }}%
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                {% if not attention_found.value %}
+
+                    <div class="empty-message">
+                        No students are currently below the 50% threshold.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Admin Dashboard — Academic Records Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F1EFE9;
+      --surface: #FFFFFF;
+      --surface-soft: #FBFAF7;
+      --green: #1F4A3A;
+      --green-hover: #2B5E4B;
+      --tint: #E4EEE8;
+      --cream: #F2E4C5;
+      --ink: #171717;
+      --muted: #706D66;
+      --line: #E5E0D6;
+      --line-strong: #CEC5B5;
+      --ok: #24724B;
+      --ok-bg: #EAF5EE;
+      --amber: #91651E;
+      --amber-bg: #FBF2DF;
+      --red: #9B3028;
+      --red-bg: #FFF0EE;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    /* ---------- layout ---------- */
+    .app { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar {
+      background: var(--green);
+      color: var(--cream);
+      padding: 25px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+    .brand-glyph {
+      width: 38px; height: 38px; border: 1px solid var(--cream); border-radius: 50%;
+      display: grid; place-items: center; color: var(--cream); font: 20px 'Fraunces', serif;
+    }
+    .brand-name { font: 11px 'JetBrains Mono', monospace; letter-spacing: .11em; text-transform: uppercase; }
+    .brand-sub { opacity: .7; font-size: 11px; margin-top: 2px; }
+    .nav-label { opacity: .65; font: 10px 'JetBrains Mono', monospace; letter-spacing: .12em; padding: 0 12px 8px; }
+    .nav { display: grid; gap: 5px; }
+    .nav a {
+      color: var(--cream); text-decoration: none; text-align: left;
+      padding: 11px 12px; border-radius: 9px; display: flex; align-items: center; gap: 12px;
+    }
+    .nav a:hover { background: rgba(242,228,197,.12); }
+    .nav .count { margin-left: auto; font: 11.5px 'JetBrains Mono', monospace; opacity: .8; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; border-top: 1px solid rgba(242,228,197,.22); padding: 17px 8px 0; }
+    .admin-mini { display: flex; gap: 10px; align-items: center; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--cream); color: var(--green); display: grid; place-items: center; font-weight: 700; }
+    .admin-mini strong { display: block; font-size: 13px; }
+    .admin-mini small { opacity: .7; font-size: 11px; }
+    .logout { display: block; text-align: center; text-decoration: none; margin-top: 15px; border: 1px solid rgba(242,228,197,.35); color: var(--cream); border-radius: 8px; padding: 9px; }
+    .logout:hover { background: rgba(242,228,197,.12); }
+
+    .main { min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 40px; }
+    .topbar { margin-bottom: 26px; }
+    .eyebrow { color: var(--muted); font: 10px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .13em; }
+    h1 { font: 500 clamp(27px, 3vw, 36px)/1.2 'Fraunces', serif; color: var(--green); margin: 5px 0 6px; }
+    .subhead { color: var(--muted); margin: 0; }
+
+    .flash { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; font-weight: 500; margin-bottom: 18px; }
+    .flash.ok { background: var(--ok-bg); color: var(--ok); }
+    .flash.error { background: var(--red-bg); color: var(--red); }
+    .flash button { border: 0; background: transparent; color: inherit; font-size: 18px; line-height: 1; padding: 0 4px; }
+
+    /* ---------- stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 22px; }
+    .stat, .panel { background: var(--surface); border: 1px solid #EAE6DE; border-radius: var(--radius); box-shadow: 0 5px 18px rgba(31,74,58,.04); }
+    .stat { padding: 18px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .stat-icon { width: 35px; height: 35px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; color: var(--green); font-size: 17px; }
+    .stat-number { color: var(--green); font: 500 30px 'Fraunces', serif; margin: 11px 0 2px; }
+    .stat-note { font-size: 11px; color: var(--muted); }
+
+    /* ---------- table panels ---------- */
+    .panel { padding: 20px; margin-bottom: 22px; scroll-margin-top: 20px; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 17px; flex-wrap: wrap; }
+    h2 { font: 500 22px 'Fraunces', serif; color: var(--green); margin: 0 0 3px; }
+    .panel-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .search-wrap { position: relative; min-width: 240px; }
+    .search-wrap span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search-wrap input {
+      width: 100%; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-soft); color: var(--ink); padding: 9px 12px 9px 34px;
+    }
+    .search-wrap input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--tint); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th { background: #F8F7F3; color: #77736A; text-align: left; font: 10px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .06em; padding: 12px 13px; }
+    td { border-bottom: 1px solid #EEEAE2; padding: 14px 13px; vertical-align: middle; }
+    tbody tr:hover { background: var(--surface-soft); }
+    .person { display: flex; align-items: center; gap: 10px; }
+    .person-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--tint); color: var(--green); font-weight: 700; font-size: 11px; flex-shrink: 0; }
+    .person strong { display: block; font-size: 12px; font-weight: 600; }
+    .person small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .person a { text-decoration: none; }
+    .person a:hover strong { text-decoration: underline; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .status { display: inline-block; border-radius: 99px; padding: 4px 8px; font-size: 10px; font-weight: 600; }
+    .status.active { color: var(--ok); background: var(--ok-bg); }
+    .status.review { color: var(--amber); background: var(--amber-bg); }
+    .actions { display: flex; gap: 6px; }
+    .actions form { margin: 0; }
+    .icon-btn { width: 31px; height: 31px; border: 1px solid var(--line); background: white; color: var(--green); border-radius: 7px; display: inline-grid; place-items: center; text-decoration: none; font-size: 15px; }
+    .icon-btn:hover { background: var(--tint); }
+    .icon-btn.danger { color: var(--red); }
+    .icon-btn.danger:hover { background: var(--red-bg); }
+    .table-footer { color: var(--muted); font-size: 11px; padding-top: 16px; }
+    .empty { display: none; padding: 28px; text-align: center; color: var(--muted); }
+
+    /* Right-side record editor */
+    .detail-backdrop { position: fixed; inset: 0; background: rgba(15,25,20,.35); z-index: 90; display: none; }
+    .detail-backdrop.open { display: block; }
+    .detail-panel { position: fixed; z-index: 100; top: 0; right: 0; width: min(480px, 100vw); height: 100vh; overflow-y: auto; background: var(--surface); box-shadow: -12px 0 40px rgba(0,0,0,.16); padding: 25px; transform: translateX(105%); transition: transform .22s ease; }
+    .detail-panel.open { transform: translateX(0); }
+    .detail-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:18px; }
+    .detail-head h2 { margin:0; }
+    .detail-close { border:1px solid var(--line); background:white; border-radius:8px; padding:7px 11px; }
+    .detail-fields { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+    .manage-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 18px; }
+    .manage-tabs button { border:1px solid var(--line-strong); background:var(--surface-soft); color:var(--green); border-radius:8px; padding:8px 10px; font-size:12px; }
+    .manage-tabs button.active { background:var(--green); color:white; border-color:var(--green); }
+    #manageFormHost .manage-form, #manageFormHost .detail-fields { display:grid; grid-template-columns:1fr; gap:13px; margin:0; padding:0; border:0; background:transparent; }
+    #manageFormHost .detail-field.full { grid-column:auto; }
+    #manageFormHost input, #manageFormHost select { width:100%; min-width:0; border:1px solid var(--line-strong); border-radius:8px; padding:10px; background:white; color:var(--ink); }
+    #manageFormHost button[type=submit] { width:100%; margin-top:8px; }
+
+    .detail-field { display:grid; gap:5px; min-width:0; }
+    .detail-field.full { grid-column:1 / -1; }
+    .detail-field label { color:var(--muted); font-size:11px; font-weight:600; }
+    .detail-field input, .detail-field textarea { width:100%; border:1px solid var(--line-strong); border-radius:8px; padding:10px; background:var(--surface-soft); color:var(--ink); }
+    .detail-field textarea { min-height:75px; resize:vertical; }
+    .detail-actions { display:flex; gap:10px; margin-top:20px; position:sticky; bottom:-25px; background:white; padding:16px 0 4px; }
+    .primary-btn { background:var(--green); color:white; border:0; border-radius:8px; padding:11px 16px; }
+    .secondary-btn { background:white; color:var(--green); border:1px solid var(--line-strong); border-radius:8px; padding:11px 16px; }
+    .person-name-btn { border:0; background:transparent; padding:0; color:inherit; text-align:left; cursor:pointer; }
+    .person-name-btn:hover strong { text-decoration:underline; }
+    .detail-message { margin-top:12px; font-size:12px; }
+
+    .manage-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:16px 0 22px; padding:16px; background:var(--surface-soft); border:1px solid var(--line); border-radius:10px; }
+    .manage-form .detail-field input, .manage-form .detail-field select { width:100%; min-width:0; border:1px solid var(--line-strong); border-radius:8px; padding:10px; background:white; color:var(--ink); }
+    .manage-form .full { grid-column:1 / -1; }
+    .section-kicker { color:var(--muted); font:10px 'JetBrains Mono',monospace; letter-spacing:.1em; text-transform:uppercase; margin:4px 0 8px; }
+    @media(max-width:700px){ .manage-form { grid-template-columns:1fr; } .manage-form .full { grid-column:auto; } }
+
+    @media (max-width: 500px) { .detail-panel { padding:18px; } .detail-fields { grid-template-columns:1fr; } .detail-field.full { grid-column:auto; } }
+
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app { grid-template-columns: 210px minmax(0, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 14px; gap: 13px; }
+      .sidebar .nav-label, .sidebar-bottom { display: none; }
+      .nav { display: flex; overflow-x: auto; }
+      .nav a { flex: 0 0 auto; padding: 9px 11px; }
+      .brand { padding: 0 5px; }
+      .main { padding-top: 20px; }
+      .stats { gap: 10px; }
+      .stat { padding: 14px; }
+      .panel { padding: 14px; }
+      .search-wrap { width: 100%; }
+    }
+    @media (max-width: 430px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat-number { font-size: 26px; }
+    }
+
+    #students,
+    #faculty,
+    #subjects {
+    display: block !important;
+    margin-bottom: 9999px !important;
+    padding-bottom: 30px !important;
+}
+
+
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-glyph">R</div>
+      <div><div class="brand-name">Records Office</div><div class="brand-sub">Academic Records Portal</div></div>
+    </div>
+    <div>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="nav" aria-label="Admin navigation">
+        <a href="#students"><span class="nav-icon">♙</span> Students <span class="count">{{ students|length }}</span></a>
+        <a href="#faculty"><span class="nav-icon">♧</span> Faculty <span class="count">{{ faculty|length }}</span></a>
+        <a href="#subjects" class="nav-link"><span class="nav-icon">📚</span>Subjects<span class="count">{{ subjects|length }}<span></span></a>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="admin-mini">
+        <div class="avatar">{{ (session.get('admin_name') or 'A')[:1]|upper }}</div>
+        <div><strong>{{ session.get('admin_name') or 'Admin' }}</strong><small>Administrator</small></div>
+      </div>
+      <a class="logout" href="{{ url_for('admin_logout') }}">↪ &nbsp; Log out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }}" role="status"><span>{{ message }}</span><button type="button" aria-label="Dismiss" onclick="this.parentNode.remove()">×</button></div>
+      {% endfor %}
+    {% endwith %}
+
+    <header class="topbar">
+      <div class="eyebrow">ADMINISTRATION</div>
+      <h1>Dashboard overview</h1>
+      <p class="subhead">Every student and faculty record in the database, in one place.</p>
+    </header>
+
+    <!-- ===================== STATS ===================== -->
+    <section class="stats" aria-label="Summary statistics">
+      <article class="stat"><div class="stat-top"><span>Total students</span><span class="stat-icon">♙</span></div><div class="stat-number">{{ students|length }}</div><div class="stat-note">Registered student records</div></article>
+      <article class="stat"><div class="stat-top"><span>Faculty members</span><span class="stat-icon">♧</span></div><div class="stat-number">{{ faculty|length }}</div><div class="stat-note">Faculty directory entries</div></article>
+      <article class="stat"><div class="stat-top"><span>Subjects</span><span class="stat-icon">▤</span></div><div class="stat-number">{{ subject_count }}</div><div class="stat-note">Theory and practical</div></article>
+      <article class="stat"><div class="stat-top"><span>No subject assigned</span><span class="stat-icon">⚠</span></div><div class="stat-number">{{ faculty|selectattr('subject_count', 'equalto', 0)|list|length }}</div><div class="stat-note">Teachers needing subjects</div></article>
+    </section>
+
+    <!-- ===================== STUDENTS ===================== -->
+    <section class="panel" id="students">
+
+      <div class="panel-heading">
+        <div>
+          <h2>Student directory</h2>
+          <p>All student details. Click a name or the pencil to edit the record.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="primary-btn" id="addStudentBtn">+ Add student</button><div class="search-wrap"><span>⌕</span><input type="search" data-search-for="studentBody" placeholder="Search name, roll number, class…" aria-label="Search students"></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Roll number</th>
+              <th>Class</th>
+              <th>Section</th>
+              <th>Department</th>
+              <th>Semester</th>
+              <th>Batch</th>
+              <th>Date of birth</th>
+              <th>Phone</th>
+              <th>Guardian</th>
+              <th>Guardian phone</th>
+              <th>Address</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody">
+            {% for s in students %}
+            <tr data-row data-search="{{ (s.name ~ ' ' ~ s.roll_no ~ ' ' ~ (s['class'] or '') ~ ' ' ~ (s.department or '') ~ ' ' ~ (s.email or ''))|lower }}">
+              <td>
+                <div class="person">
+                  <div class="person-avatar">{{ s.name.split()[:2]|map('first')|join|upper }}</div>
+                  <div>
+                    <button type="button" class="person-name-btn" data-edit-type="student" data-record="{{ s|tojson|forceescape }}"><strong>{{ s.name }}</strong></button>
+                    <small>{{ s.email or 'No email on file' }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="mono">{{ s.roll_no }}</td>
+              <td>{{ s['class'] or '—' }}</td>
+              <td>{{ s.section or '—' }}</td>
+              <td>{{ s.department or '—' }}</td>
+              <td>{{ s.semester if s.semester is not none else '—' }}</td>
+              <td>{{ s.batch or '—' }}</td>
+              <td>{{ s.date_of_birth or '—' }}</td>
+              <td>{{ s.phone or '—' }}</td>
+              <td>{{ s.guardian_name or '—' }}</td>
+              <td>{{ s.guardian_phone or '—' }}</td>
+              <td class="clip" title="{{ s.address or '' }}">{{ s.address or '—' }}</td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="icon-btn" data-edit-type="student" data-record="{{ s|tojson|forceescape }}" title="Edit details" aria-label="Edit {{ s.name }}">✎</button>
+                  <form method="post" action="{{ url_for('admin_student_delete', student_id=s.student_id) }}" onsubmit="return confirm('Delete {{ s.name|e }} and all of their marks? This cannot be undone.');">
+                    <button type="submit" class="icon-btn danger" title="Delete student" aria-label="Delete {{ s.name }}">×</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="empty" id="studentBody-empty">{{ 'No students match your search.' if students else 'No student records yet.' }}</div>
+      </div>
+
+      <div class="table-footer" id="studentBody-count"></div>
+    </section>
+
+    <!-- ===================== FACULTY ===================== -->
+    <section class="panel" id="faculty">
+
+      <div class="panel-heading">
+        <div>
+          <h2>Faculty directory</h2>
+          <p>All teacher details and the subjects they teach. Click a name or the pencil to edit.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="primary-btn" id="openFacultyForm">+ Add faculty</button><div class="search-wrap"><span>⌕</span><input type="search" data-search-for="facultyBody" placeholder="Search name, ID, designation…" aria-label="Search faculty"></div></div>
+      </div>
+
+      <form method="post" action="{{ url_for('admin_faculty_create') }}" class="manage-form" id="addFacultyForm">
+        <div class="detail-field"><label for="new_faculty_id">Faculty ID *</label><input id="new_faculty_id" name="faculty_id" required maxlength="20" placeholder="e.g. FAC001"></div>
+        <div class="detail-field"><label for="new_faculty_name">Full name *</label><input id="new_faculty_name" name="name" required maxlength="100"></div>
+        <div class="detail-field"><label for="new_faculty_password">Initial password *</label><input id="new_faculty_password" name="password" type="password" minlength="6" required autocomplete="new-password"></div>
+        <div class="detail-field"><label for="new_faculty_designation">Designation</label><input id="new_faculty_designation" name="designation" placeholder="Assistant Professor"></div>
+        <div class="detail-field"><label for="new_faculty_department">Department *</label><input id="new_faculty_department" name="department" required placeholder="CSE"></div>
+        <div class="detail-field"><label for="new_faculty_email">Email</label><input id="new_faculty_email" name="email" type="email"></div>
+        <div class="detail-field"><label for="new_faculty_phone">Phone</label><input id="new_faculty_phone" name="phone"></div>
+        <div class="detail-field"><label for="new_faculty_specialization">Specialization</label><input id="new_faculty_specialization" name="specialization"></div>
+        <div class="detail-field"><label for="new_faculty_joining_date">Joining date</label><input id="new_faculty_joining_date" name="joining_date" type="date"></div>
+        <div class="detail-field"><label for="new_faculty_office">Office room</label><input id="new_faculty_office" name="office_room"></div>
+        <div class="detail-field full"><label for="new_faculty_courses">Courses (optional, comma-separated)</label><input id="new_faculty_courses" name="courses"></div>
+        <div class="detail-field full"><button type="submit" class="primary-btn">+ Add faculty member</button></div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Faculty member</th>
+              <th>Faculty ID</th>
+              <th>Designation</th>
+              <th>Department</th>
+              <th>Phone</th>
+              <th>Specialization</th>
+              <th>Office room</th>
+              <th>Joining date</th>
+              <th>Subjects taught</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="facultyBody">
+            {% for f in faculty %}
+            <tr data-row data-search="{{ (f.name ~ ' ' ~ f.faculty_id ~ ' ' ~ (f.designation or '') ~ ' ' ~ (f.department or '') ~ ' ' ~ (f.subject_names or '') ~ ' ' ~ (f.email or ''))|lower }}">
+              <td>
+                <div class="person">
+                  <div class="person-avatar">{{ f.name.replace('Dr. ', '').replace('Prof. ', '').split()[:2]|map('first')|join|upper }}</div>
+                  <div>
+                    <button type="button" class="person-name-btn" data-edit-type="faculty" data-record="{{ f|tojson|forceescape }}"><strong>{{ f.name }}</strong></button>
+                    <small>{{ f.email or 'No email on file' }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="mono">{{ f.faculty_id }}</td>
+              <td>{{ f.designation or '—' }}</td>
+              <td>{{ f.department or '—' }}</td>
+              <td>{{ f.phone or '—' }}</td>
+              <td>{{ f.specialization or '—' }}</td>
+              <td>{{ f.office_room or '—' }}</td>
+              <td>{{ f.joining_date or '—' }}</td>
+              <td class="clip" title="{{ f.subject_names or '' }}">
+                {% if f.subject_count %}
+                  <span class="status active">{{ f.subject_count }}</span> {{ f.subject_names }}
+                {% else %}
+                  <span class="status review">None assigned</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="icon-btn" data-edit-type="faculty" data-record="{{ f|tojson|forceescape }}" title="Edit details" aria-label="Edit {{ f.name }}">✎</button>
+                  <form method="post" action="{{ url_for('admin_faculty_delete', faculty_id=f.faculty_id) }}" onsubmit="return confirm('Delete {{ f.name|e }}? Their sign-in and subject assignments are removed too.');">
+                    <button type="submit" class="icon-btn danger" title="Delete teacher" aria-label="Delete {{ f.name }}">×</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="empty" id="facultyBody-empty">{{ 'No faculty match your search.' if faculty else 'No faculty records yet.' }}</div>
+      </div>
+
+      <div class="table-footer" id="facultyBody-count"></div>
+    </section>
+
+    <!-- SUBJECT MANAGEMENT -->
+    <section class="panel" id="subjects">
+      <div class="panel-heading">
+        <div><h2>Subject management</h2><p>Add theory and practical subjects here. Subjects are stored in MySQL.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary-btn" id="openSubjectForm">+ Add subject</button><button type="button" class="secondary-btn" id="openAssignForm">Assign subject</button></div>
+      </div>
+      <form method="post" action="{{ url_for('admin_subject_create') }}" class="detail-fields" style="margin-bottom:22px">
+        <div class="detail-field"><label for="subject_code">Subject code</label><input id="subject_code" name="subject_code" required maxlength="30" placeholder="e.g. BCS301"></div>
+        <div class="detail-field"><label for="subject_name">Subject name</label><input id="subject_name" name="subject_name" required maxlength="150" placeholder="e.g. Data Structures"></div>
+        <div class="detail-field"><label for="subject_type">Subject type</label><select id="subject_type" name="subject_type" required><option value="Theory">Theory</option><option value="Practical">Practical</option></select></div>
+        <div class="detail-field"><label for="credits">Credits</label><input id="credits" name="credits" type="number" min="0" max="20" value="3" required></div>
+        <div class="detail-field"><label for="subject_semester">Semester</label><input id="subject_semester" name="semester" type="number" min="1" max="12" required></div>
+        <div class="detail-field"><label for="subject_department">Department</label><input id="subject_department" name="department" required placeholder="e.g. CSE"></div>
+        <div class="detail-field full"><button class="primary-btn" type="submit">+ Save subject</button></div>
+      </form>
+      <div class="section-kicker">Assign a subject to a faculty member</div>
+      <form method="post" action="{{ url_for('admin_faculty_subject_assign') }}" class="manage-form" id="assignSubjectForm">
+        <div class="detail-field"><label for="assign_faculty_id">Faculty member *</label>
+          <select id="assign_faculty_id" name="faculty_id" required>
+            <option value="">Choose faculty</option>
+            {% for f in faculty %}<option value="{{ f.faculty_id }}">{{ f.name }} — {{ f.faculty_id }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="detail-field"><label for="assign_subject_id">Subject *</label>
+          <select id="assign_subject_id" name="subject_id" required>
+            <option value="">Choose subject</option>
+            {% for sub in subjects %}<option value="{{ sub.subject_id }}">{{ sub.subject_code }} — {{ sub.subject_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="detail-field"><label for="assign_session">Academic session *</label><input id="assign_session" name="academic_session" required placeholder="2026-2027" value="2026-2027"></div>
+        <div class="detail-field full"><button type="submit" class="primary-btn">Assign subject</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Code</th><th>Subject</th><th>Type</th><th>Credits</th><th>Semester</th><th>Department</th></tr></thead><tbody>
+      {% for sub in subjects %}<tr><td class="mono">{{ sub.subject_code }}</td><td>{{ sub.subject_name }}</td><td>{{ sub.subject_type }}</td><td>{{ sub.credits }}</td><td>{{ sub.semester }}</td><td>{{ sub.department }}</td></tr>{% endfor %}
+      </tbody></table>{% if not subjects %}<div class="empty" style="display:block">No subjects added yet.</div>{% endif %}</div>
+    </section>
+
+  </main>
+</div>
+
+<div class="detail-backdrop" id="detailBackdrop"></div>
+<aside class="detail-panel" id="detailPanel" aria-label="Edit record" aria-hidden="true">
+  <div class="detail-head">
+    <div><div class="eyebrow" id="detailType">RECORD DETAILS</div><h2 id="detailTitle">Edit record</h2><p class="subhead" id="detailSubtitle"></p></div>
+    <button class="detail-close" type="button" id="detailClose" aria-label="Close panel">✕</button>
+  </div>
+  <form id="detailForm">
+    <div class="detail-fields" id="detailFields"></div>
+    <div class="detail-message" id="detailMessage" role="status"></div>
+    <div class="detail-actions"><button class="primary-btn" type="submit">Save changes</button><button class="secondary-btn" type="button" id="detailCancel">Cancel</button></div>
+  </form>
+</aside>
+
+<div class="detail-backdrop" id="manageBackdrop"></div>
+<aside class="detail-panel" id="managePanel" aria-label="Add or manage records" aria-hidden="true">
+  <div class="detail-head"><div><div class="eyebrow" id="manageType">MANAGEMENT</div><h2 id="manageTitle">Add record</h2><p class="subhead">Complete the fields and submit to save to MySQL.</p></div><button class="detail-close" type="button" id="manageClose" aria-label="Close panel">✕</button></div>
+  <div class="manage-tabs"><button type="button" data-manage-tab="faculty">Add faculty</button><button type="button" data-manage-tab="subject">Add subject</button><button type="button" data-manage-tab="assign">Assign subject</button></div>
+  <div id="manageFormHost"></div>
+</aside>
+
+<script>
+  /* Live search for each table. Every row is already on the page; this only hides the ones that don't match. */
+  document.querySelectorAll('[data-search-for]').forEach(input => {
+    const bodyId = input.dataset.searchFor;
+    const rows = Array.from(document.querySelectorAll('#' + bodyId + ' tr[data-row]'));
+
+    function filter() {
+      const query = input.value.trim().toLowerCase();
+      let visible = 0;
+      rows.forEach(r => {
+        const show = r.dataset.search.includes(query);
+        r.hidden = !show;
+        if (show) visible++;
+      });
+      document.getElementById(bodyId + '-empty').style.display = visible ? 'none' : 'block';
+      document.getElementById(bodyId + '-count').textContent =
+        visible === rows.length ? `Showing all ${rows.length} records` : `Showing ${visible} of ${rows.length} records`;
+    }
+
+    input.addEventListener('input', filter);
+    filter();
+  });
+
+
+
+  // Management forms use a right-side slide-out panel like Add Student.
+  const managePanel = document.getElementById('managePanel');
+  const manageBackdrop = document.getElementById('manageBackdrop');
+  const manageHost = document.getElementById('manageFormHost');
+  const manageForms = {
+    faculty: document.getElementById('addFacultyForm'),
+    subject: document.querySelector('#subjects form[action*="subjects/create"]'),
+    assign: document.getElementById('assignSubjectForm')
+  };
+  const manageTitles = {faculty:'Register a new faculty member', subject:'Add a subject', assign:'Assign a subject to faculty'};
+  Object.values(manageForms).forEach(form => { if (form) form.remove(); });
+  function openManageForm(which) {
+    const form = manageForms[which]; if (!form) return;
+    manageHost.replaceChildren(form);
+    document.getElementById('manageTitle').textContent = manageTitles[which];
+    document.getElementById('manageType').textContent = which.toUpperCase();
+    document.querySelectorAll('[data-manage-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.manageTab === which));
+    managePanel.classList.add('open'); manageBackdrop.classList.add('open'); managePanel.setAttribute('aria-hidden','false');
+    const first = form.querySelector('input, select'); if (first) first.focus({preventScroll:true});
+  }
+  function closeManageForm() { managePanel.classList.remove('open'); manageBackdrop.classList.remove('open'); managePanel.setAttribute('aria-hidden','true'); }
+  document.getElementById('openFacultyForm').addEventListener('click', () => openManageForm('faculty'));
+  document.getElementById('openSubjectForm').addEventListener('click', () => openManageForm('subject'));
+  document.getElementById('openAssignForm').addEventListener('click', () => openManageForm('assign'));
+  document.getElementById('manageClose').addEventListener('click', closeManageForm);
+  manageBackdrop.addEventListener('click', closeManageForm);
+  document.querySelectorAll('[data-manage-tab]').forEach(btn => btn.addEventListener('click', () => openManageForm(btn.dataset.manageTab)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeManageForm(); });
+
+  // One-page right-side editor for student and faculty records.
+  const detailPanel = document.getElementById('detailPanel');
+  const detailBackdrop = document.getElementById('detailBackdrop');
+  const detailFields = document.getElementById('detailFields');
+  const detailForm = document.getElementById('detailForm');
+  const detailMessage = document.getElementById('detailMessage');
+  let selectedType = null;
+  let selectedId = null;
+  let createMode = false;
+  const editableFields = {
+    student: [
+      ['name','Full name'], ['roll_no','Roll number'], ['class','Class'], ['department','Department'],
+      ['semester','Semester','number'], ['batch','Batch'], ['section','Section'], ['email','Email','email'],
+      ['phone','Phone'], ['date_of_birth','Date of birth','date'], ['guardian_name','Guardian name'],
+      ['guardian_phone','Guardian phone'], ['address','Address','textarea']
+    ],
+    faculty: [
+      ['name','Full name'], ['designation','Designation'], ['department','Department'], ['email','Email','email'],
+      ['phone','Phone'], ['specialization','Specialization'], ['joining_date','Joining date','date'],
+      ['office_room','Office room'], ['courses','Courses (comma-separated)','textarea']
+    ]
+  };
+  function closeEditor() {
+    detailPanel.classList.remove('open'); detailBackdrop.classList.remove('open');
+    detailPanel.setAttribute('aria-hidden','true'); selectedType = null; selectedId = null;
+  }
+  document.getElementById('detailClose').addEventListener('click', closeEditor);
+  document.getElementById('detailCancel').addEventListener('click', closeEditor);
+  detailBackdrop.addEventListener('click', closeEditor);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
+
+  function openStudentEditor(record = {}, creating = false) {
+    selectedType = 'student'; selectedId = record.student_id ?? null; createMode = creating;
+    document.getElementById('detailType').textContent = creating ? 'NEW STUDENT' : 'STUDENT RECORD';
+    document.getElementById('detailTitle').textContent = creating ? 'Add student' : (record.name || 'Edit student');
+    document.getElementById('detailSubtitle').textContent = creating ? 'Create student record and login' : (record.roll_no || '');
+    detailMessage.textContent = ''; detailMessage.style.color = ''; detailFields.innerHTML = '';
+    editableFields.student.forEach(([key,label,type='text']) => {
+      const wrapper = document.createElement('div'); wrapper.className = 'detail-field' + (type === 'textarea' || key === 'address' ? ' full' : '');
+      const lab = document.createElement('label'); lab.htmlFor = 'field-' + key; lab.textContent = label;
+      const input = document.createElement(type === 'textarea' ? 'textarea' : 'input'); input.id = 'field-' + key; input.name = key; if (type !== 'textarea') input.type = type;
+      let value = record[key]; if (value === null || value === undefined) value = ''; if (typeof value !== 'string') value = String(value); input.value = value; wrapper.append(lab,input); detailFields.append(wrapper);
+    });
+    if (creating) { const wrapper = document.createElement('div'); wrapper.className = 'detail-field full'; const lab = document.createElement('label'); lab.htmlFor = 'field-password'; lab.textContent = 'Initial student password'; const input = document.createElement('input'); input.type = 'password'; input.id = 'field-password'; input.name = 'password'; input.required = true; input.minLength = 6; input.autocomplete = 'new-password'; wrapper.append(lab,input); detailFields.append(wrapper); }
+    detailPanel.classList.add('open'); detailBackdrop.classList.add('open'); detailPanel.setAttribute('aria-hidden','false');
+  }
+  document.getElementById('addStudentBtn').addEventListener('click', () => openStudentEditor({}, true));
+
+  document.querySelectorAll('[data-edit-type][data-record]').forEach(button => {
+    button.addEventListener('click', () => {
+      let record;
+      try { record = JSON.parse(button.dataset.record); }
+      catch (e) { alert('Could not read this record. Refresh the dashboard and try again.'); return; }
+      selectedType = button.dataset.editType;
+      selectedId = selectedType === 'student' ? record.student_id : record.faculty_id;
+      createMode = false;
+      document.getElementById('detailType').textContent = selectedType === 'student' ? 'STUDENT RECORD' : 'FACULTY RECORD';
+      document.getElementById('detailTitle').textContent = record.name || 'Edit record';
+      document.getElementById('detailSubtitle').textContent = selectedType === 'student' ? (record.roll_no || '') : (record.faculty_id || '');
+      detailMessage.textContent = '';
+      detailFields.innerHTML = '';
+      editableFields[selectedType].forEach(([key,label,type='text']) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'detail-field' + (type === 'textarea' || key === 'address' ? ' full' : '');
+        const lab = document.createElement('label'); lab.htmlFor = 'field-' + key; lab.textContent = label;
+        const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+        input.id = 'field-' + key; input.name = key;
+        if (type !== 'textarea') input.type = type;
+        let value = record[key];
+        if (value === null || value === undefined) value = '';
+        if (typeof value === 'string' && value.includes('T') && type === 'date') value = value.slice(0,10);
+        else if (value instanceof Object && value.toISOString) value = value.toISOString().slice(0,10);
+        if (typeof value !== 'string') value = String(value);
+        input.value = value;
+        wrapper.append(lab,input); detailFields.append(wrapper);
+      });
+      detailPanel.classList.add('open'); detailBackdrop.classList.add('open');
+      detailPanel.setAttribute('aria-hidden','false');
+    });
+  });
+
+  detailForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!selectedType || (!createMode && selectedId === null)) return;
+    const payload = Object.fromEntries(new FormData(detailForm).entries());
+    detailMessage.textContent = 'Saving…';
+    try {
+      const endpoint = createMode ? '/admin/api/student' : `/admin/api/${selectedType}/${encodeURIComponent(selectedId)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not save this record.');
+      detailMessage.textContent = 'Saved successfully. Refreshing dashboard…';
+      window.location.reload();
+    } catch (error) {
+      detailMessage.textContent = error.message || 'Save failed. Please try again.';
+      detailMessage.style.color = 'var(--red)';
+    }
+  });
+</script>
+</body>
+</html>
